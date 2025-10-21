@@ -1,0 +1,110 @@
+.categories-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.categories-header {
+  margin-bottom: 2rem;
+}
+
+.categories-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.categories-header h1 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary, #333);
+}
+
+.categories-subtitle {
+  margin: 0;
+  color: var(--text-secondary, #666);
+  font-size: 1.05rem;
+}
+
+.create-category-btn {
+  white-space: nowrap;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--color-primary, #3b82f6);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-dark, #2563eb);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background-color: var(--bg-primary, #fff);
+  border-radius: var(--border-radius, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 4px rgba(0,0,0,0.05));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  color: var(--text-secondary, #666);
+  margin: 0;
+}
+
+.error-message {
+  background-color: var(--color-danger-light, #fee);
+  color: var(--color-danger, #dc3545);
+  padding: 1rem;
+  border-radius: var(--border-radius, 8px);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--color-danger, #dc3545);
+}
+
+@media (max-width: 768px) {
+  .categories-page {
+    padding: 1rem;
+  }
+
+  .categories-header-content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .create-category-btn {
+    width: 100%;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .categories-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .categories-subtitle {
+    font-size: 0.95rem;
+  }
+}

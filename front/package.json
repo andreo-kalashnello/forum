@@ -1,0 +1,32 @@
+{
+  "name": "forum-frontend",
+  "version": "1.0.0",
+  "description": "USOF Forum Frontend - React SPA",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "dev": "vite --port 3000",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["forum", "frontend", "react", "usof"],
+  "author": "andreo-kalashnello",
+  "license": "ISC",
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.0",
+    "@reduxjs/toolkit": "^2.0.1",
+    "react-redux": "^9.0.4",
+    "axios": "^1.6.2",
+    "react-hook-form": "^7.49.2",
+    "yup": "^1.3.3",
+    "@hookform/resolvers": "^3.3.3",
+    "react-quill": "^2.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "type": "table",
+  "title": "likes",
+  "hideInSidebar": false,
+  "config": {
+    "dataSource": "mysql_db_z99w2d",
+    "fetchStrategy": "databaseTable",
+    "table": "likes"
+  }
+}

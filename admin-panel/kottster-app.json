@@ -1,0 +1,17 @@
+{
+  "id": "4cbf0272-4e01-454f-bee7-c58ac105c2ba",
+  "meta": {
+    "name": "Forum Admin Panel",
+    "icon": "https://web.kottster.app/icon.png"
+  },
+  "menuPageOrder": [
+    "categories",
+    "comments",
+    "favorites",
+    "likes",
+    "posts",
+    "postCategories",
+    "users",
+    "userSessions"
+  ]
+}

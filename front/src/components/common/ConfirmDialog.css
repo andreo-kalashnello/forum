@@ -1,0 +1,37 @@
+.confirm-dialog-content {
+  padding: 1rem 0;
+}
+
+.confirm-dialog-content p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text-primary, #333);
+  margin: 0;
+}
+
+.btn-danger {
+  background-color: var(--error-color, #ef4444);
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-dark, #dc2626);
+}
+
+.btn-warning {
+  background-color: var(--warning-color, #f59e0b);
+  color: white;
+}
+
+.btn-warning:hover {
+  background-color: #d97706;
+}
+
+.btn-info {
+  background-color: var(--info-color, #3b82f6);
+  color: white;
+}
+
+.btn-info:hover {
+  background-color: #2563eb;
+}

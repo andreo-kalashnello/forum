@@ -1,0 +1,135 @@
+.profile-header {
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  background-color: var(--bg-primary, #fff);
+  border-radius: var(--border-radius, 8px);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
+  margin-bottom: 2rem;
+}
+
+.profile-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--primary-color, #3b82f6);
+}
+
+.edit-profile-btn {
+  white-space: nowrap;
+}
+
+.profile-info-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.profile-title h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--text-primary, #333);
+}
+
+.role-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.role-badge.admin {
+  background-color: var(--color-danger, #dc3545);
+  color: white;
+}
+
+.role-badge.user {
+  background-color: var(--color-primary, #3b82f6);
+  color: white;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text-secondary, #666);
+}
+
+.profile-username {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--primary-color, #3b82f6);
+}
+
+.profile-email {
+  font-size: 0.95rem;
+}
+
+.profile-joined {
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.profile-stats {
+  display: flex;
+  gap: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color, #e0e0e0);
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary-color, #3b82f6);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .profile-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+  }
+
+  .profile-title {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .profile-title h1 {
+    font-size: 1.5rem;
+  }
+
+  .profile-stats {
+    width: 100%;
+    justify-content: space-around;
+  }
+}

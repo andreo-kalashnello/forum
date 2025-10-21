@@ -1,0 +1,31 @@
+.favorite-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  font-size: 1.5rem;
+  color: var(--color-text-secondary, #666);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.favorite-button:hover {
+  transform: scale(1.1);
+  color: var(--color-warning, #ffc107);
+}
+
+.favorite-button.active {
+  color: var(--color-warning, #ffc107);
+}
+
+.favorite-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.favorite-icon {
+  display: inline-block;
+  line-height: 1;
+}

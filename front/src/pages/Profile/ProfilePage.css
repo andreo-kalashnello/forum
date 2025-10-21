@@ -1,0 +1,63 @@
+.profile-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.profile-content {
+  margin-top: 2rem;
+}
+
+.profile-posts-section h2 {
+  margin-bottom: 1.5rem;
+  color: var(--text-primary, #333);
+}
+
+.posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  background-color: var(--bg-primary, #fff);
+  border-radius: var(--border-radius, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 4px rgba(0,0,0,0.05));
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  color: var(--text-secondary, #666);
+}
+
+.error-container {
+  max-width: 600px;
+  margin: 4rem auto;
+  padding: 3rem 2rem;
+  text-align: center;
+  background-color: var(--bg-primary, #fff);
+  border-radius: var(--border-radius, 8px);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
+}
+
+.error-container h2 {
+  color: var(--color-danger, #dc3545);
+  margin-bottom: 1rem;
+}
+
+.error-container p {
+  color: var(--text-secondary, #666);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 1rem;
+  }
+
+  .profile-posts-section h2 {
+    font-size: 1.5rem;
+  }
+}

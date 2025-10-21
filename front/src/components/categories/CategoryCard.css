@@ -1,0 +1,103 @@
+.category-card {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background-color: var(--bg-primary, #fff);
+  border-radius: var(--border-radius, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 4px rgba(0,0,0,0.05));
+  transition: all 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+  border: 2px solid transparent;
+}
+
+.category-card:hover {
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
+  transform: translateY(-2px);
+  border-color: var(--primary-color, #3b82f6);
+}
+
+.category-icon {
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: white;
+}
+
+.category-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.category-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+  color: var(--text-primary, #333);
+  transition: color 0.2s;
+}
+
+.category-card:hover .category-title {
+  color: var(--primary-color, #3b82f6);
+}
+
+.category-description {
+  margin: 0 0 0.75rem 0;
+  color: var(--text-secondary, #666);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 4.8em; /* 3 lines * 1.6 line-height */
+}
+
+/* Placeholder style when no description */
+.category-description.no-description {
+  color: var(--text-muted, #999);
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.category-stats {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+}
+
+.category-stats .stat strong {
+  color: var(--primary-color, #3b82f6);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .category-card {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .category-icon {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    font-size: 1.5rem;
+  }
+
+  .category-title {
+    font-size: 1.1rem;
+  }
+
+  .category-description {
+    font-size: 0.875rem;
+  }
+}

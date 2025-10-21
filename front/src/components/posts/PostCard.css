@@ -1,0 +1,143 @@
+.post-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: var(--bg-primary);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+
+.post-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.post-card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 80px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  background-color: var(--bg-secondary);
+  border-radius: var(--border-radius);
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.post-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.post-card-title {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.post-card-title h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  margin: 0;
+  transition: color 0.2s;
+}
+
+.post-card-title:hover h3 {
+  color: var(--primary-hover);
+}
+
+.post-card-excerpt {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.post-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.post-categories {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.category-tag {
+  padding: 0.25rem 0.75rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.category-tag:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.author-link {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.post-date {
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 768px) {
+  .post-card {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .post-card-stats {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .stat {
+    flex: 1;
+  }
+
+  .post-card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

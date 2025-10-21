@@ -1,0 +1,107 @@
+.like-buttons {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.like-btn,
+.dislike-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+}
+
+.like-btn:hover:not(:disabled),
+.dislike-btn:hover:not(:disabled) {
+  background-color: var(--color-bg-hover);
+  transform: translateY(-1px);
+}
+
+.like-btn.active {
+  background-color: #22c55e;
+  border-color: #16a34a;
+  color: white;
+  font-weight: 600;
+}
+
+.dislike-btn.active {
+  background-color: #ef4444;
+  border-color: #dc2626;
+  color: white;
+  font-weight: 600;
+}
+
+.like-btn:disabled,
+.dislike-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Состояние загрузки */
+.like-btn.processing,
+.dislike-btn.processing {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Стили для своего контента (серые, неактивные) */
+.like-btn.own-content,
+.dislike-btn.own-content {
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.like-btn.own-content:hover,
+.dislike-btn.own-content:hover {
+  transform: none;
+  background-color: #f3f4f6;
+}
+
+.like-icon,
+.dislike-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: #6c757d;
+  transition: color 0.2s ease;
+}
+
+.like-btn.active .like-icon,
+.dislike-btn.active .dislike-icon {
+  color: white;
+}
+
+.like-icon svg,
+.dislike-icon svg {
+  display: block;
+}
+
+.like-count,
+.dislike-count {
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Small variant for comments */
+.like-buttons.small .like-btn,
+.like-buttons.small .dislike-btn {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.like-buttons.small .like-icon,
+.like-buttons.small .dislike-icon {
+  font-size: 0.875rem;
+}

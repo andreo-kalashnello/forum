@@ -1,0 +1,195 @@
+.admin-users,
+.admin-posts {
+  animation: fadeIn 0.3s ease-in;
+}
+
+.admin-users-header,
+.admin-posts-header {
+  margin-bottom: 2rem;
+}
+
+.admin-users-header h1,
+.admin-posts-header h1 {
+  margin-bottom: 0.5rem;
+}
+
+.admin-header-info{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 300px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter-select {
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  cursor: pointer;
+}
+
+.users-table-container,
+.posts-table-container {
+  background-color: var(--bg-primary);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table thead {
+  background-color: var(--bg-secondary);
+}
+
+.admin-table th {
+  padding: 0.5rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+.admin-table td {
+  padding: 0.5rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.875px;
+}
+
+.admin-table tbody tr:hover {
+  background-color: var(--bg-secondary);
+}
+
+.user-link,
+.post-link,
+.author-link {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.role-select,
+.status-select {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.role-select.role-admin {
+  background-color: #fee;
+  color: #c00;
+  border-color: #c00;
+}
+
+.status-select.status-inactive,
+.status-select.status-blocked {
+  background-color: #ffeaa7;
+  color: #d63031;
+  border-color: #d63031;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-badge.active {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.blocked {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.rating {
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.center {
+  text-align: center;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-buttons .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  min-width: 36px;
+  height: 36px;
+}
+
+.action-buttons .btn svg {
+  color: currentColor;
+  transition: transform 0.2s;
+}
+
+.action-buttons .btn:hover svg {
+  transform: scale(1.1);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.page-info {
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .admin-filters {
+    flex-direction: column;
+  }
+
+  .search-form {
+    min-width: 100%;
+  }
+
+
+}

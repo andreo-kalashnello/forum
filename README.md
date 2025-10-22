@@ -4,16 +4,16 @@ A full-featured Q&A forum platform (StackOverflow-like) with modern React fronte
 
 ---
 
-## 📸 Screenshots
+<!-- ## 📸 Screenshots
 
 > _Example screenshots of the application in use_
 
-![Forum Homepage](./screenshots/forum-home.png)
-![Post Detail with Nested Comments](./screenshots/post-detail.png)
-![Admin Panel Dashboard](./screenshots/admin-dashboard.png)
-![User Profile](./screenshots/user-profile.png)
+[Forum Homepage](./screenshots/forum-home.png)
+[Post Detail with Nested Comments](./screenshots/post-detail.png)
+[Admin Panel Dashboard](./screenshots/admin-dashboard.png)
+[User Profile](./screenshots/user-profile.png)
 
----
+--- -->
 
 ## ✨ Project Features
 
@@ -54,7 +54,7 @@ A full-featured Q&A forum platform (StackOverflow-like) with modern React fronte
 
 - **Node.js** 18+
 - **MySQL** 8.0+
-- **npm** or **yarn**
+- **npm**
 - [Mailtrap](https://mailtrap.io/) account (for email testing)
 
 **Backend dependencies:**
@@ -401,7 +401,6 @@ npm start              # Start server (production)
 npm run dev            # Dev mode with nodemon
 npm run db:create      # Create database and tables
 npm run db:seed        # Seed test data (full)
-npm run db:seed:simple # Seed minimal data
 npm run db:reset       # Reset database (drop + create + seed)
 npm run test           # Run all tests
 npm run test:auth      # Run auth tests only

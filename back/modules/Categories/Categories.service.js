@@ -10,12 +10,10 @@ import {
 } from "./Categories.constants.js";
 
 class CategoriesService {
-  // Получить все категории с фильтрацией
   static async getAllCategories(queryParams) {
     try {
       console.log("📋 Getting categories list:", queryParams);
 
-      // Простая валидация без сложных операций
       const validatedParams = {
         page: Math.max(1, parseInt(queryParams.page) || 1),
         limit: Math.min(100, Math.max(1, parseInt(queryParams.limit) || 10)),
@@ -40,7 +38,6 @@ class CategoriesService {
     }
   }
 
-  // Получить конкретную категорию
   static async getCategoryById(categoryId) {
     try {
       console.log("📄 Getting category by ID:", categoryId);
@@ -72,7 +69,6 @@ class CategoriesService {
     }
   }
 
-  // Создать новую категорию (только админ)
   static async createCategory(categoryData, currentUser) {
     try {
       console.log("📝 Creating new category:", {
@@ -80,17 +76,14 @@ class CategoriesService {
         title: categoryData.title,
       });
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(CATEGORIES_MESSAGES.ADMIN_ONLY);
         error.status = 403;
         throw error;
       }
 
-      // Валидация данных категории
       const validatedData = await this.validateCategoryData(categoryData);
 
-      // Проверяем уникальность названия
       const existingCategory = await CategoriesModel.getCategoryByTitle(
         validatedData.title
       );
@@ -114,7 +107,6 @@ class CategoriesService {
     }
   }
 
-  // Обновить категорию (только админ)
   static async updateCategory(categoryId, updateData, currentUser) {
     try {
       console.log("✏️ Updating category:", {
@@ -123,7 +115,6 @@ class CategoriesService {
         fields: Object.keys(updateData),
       });
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(CATEGORIES_MESSAGES.ADMIN_ONLY);
         error.status = 403;
@@ -144,10 +135,8 @@ class CategoriesService {
         throw error;
       }
 
-      // Валидация обновляемых данных
       const validatedData = await this.validateUpdateData(updateData);
 
-      // Если обновляется название, проверяем уникальность
       if (validatedData.title && validatedData.title !== category.title) {
         const existingCategory = await CategoriesModel.getCategoryByTitle(
           validatedData.title
@@ -176,7 +165,6 @@ class CategoriesService {
     }
   }
 
-  // Удалить категорию (только админ)
   static async deleteCategory(categoryId, currentUser) {
     try {
       console.log("🗑️ Deleting category:", {
@@ -184,7 +172,6 @@ class CategoriesService {
         by: currentUser.username,
       });
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(CATEGORIES_MESSAGES.ADMIN_ONLY);
         error.status = 403;
@@ -205,7 +192,6 @@ class CategoriesService {
         throw error;
       }
 
-      // Проверяем есть ли связанные посты
       if (category.postsCount > 0) {
         const error = new Error(
           CATEGORIES_MESSAGES.CANNOT_DELETE_CATEGORY_WITH_POSTS
@@ -228,7 +214,6 @@ class CategoriesService {
     }
   }
 
-  // Получить посты категории
   static async getCategoryPosts(categoryId, queryParams, currentUser) {
     try {
       console.log("📋 Getting category posts:", {
@@ -242,7 +227,6 @@ class CategoriesService {
         throw error;
       }
 
-      // Проверяем существование категории
       const category = await CategoriesModel.getCategoryById(categoryId);
       if (!category) {
         const error = new Error(CATEGORIES_MESSAGES.CATEGORY_NOT_FOUND);
@@ -250,10 +234,8 @@ class CategoriesService {
         throw error;
       }
 
-      // Валидация параметров запроса
       const validatedParams = this.validateAndPreparePostsParams(queryParams);
 
-      // Если пользователь не админ, показываем только активные посты
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
         validatedParams.status = "active";
       }
@@ -280,7 +262,6 @@ class CategoriesService {
     }
   }
 
-  // Получить статистику категорий (только админ)
   static async getCategoriesStats(currentUser) {
     try {
       console.log("📊 Getting categories statistics:", {
@@ -303,7 +284,6 @@ class CategoriesService {
     }
   }
 
-  // Получить категории поста
   static async getPostCategories(postId) {
     try {
       console.log("📋 Getting post categories:", postId);
@@ -328,11 +308,9 @@ class CategoriesService {
     }
   }
 
-  // Валидация данных категории
   static async validateCategoryData(categoryData) {
     const validatedData = {};
 
-    // Валидация названия
     if (!categoryData.title || typeof categoryData.title !== "string") {
       const error = new Error(CATEGORIES_MESSAGES.TITLE_REQUIRED);
       error.status = 400;
@@ -351,7 +329,6 @@ class CategoriesService {
 
     validatedData.title = ValidationUtils.sanitizeString(title);
 
-    // Валидация описания (необязательное поле)
     if (categoryData.description) {
       if (typeof categoryData.description !== "string") {
         const error = new Error(CATEGORIES_MESSAGES.INVALID_DESCRIPTION);
@@ -375,7 +352,6 @@ class CategoriesService {
     return validatedData;
   }
 
-  // Валидация данных для обновления
   static async validateUpdateData(updateData) {
     const validatedData = {};
 
@@ -429,7 +405,6 @@ class CategoriesService {
     return validatedData;
   }
 
-  // Валидация и подготовка параметров запроса для категорий
   static validateAndPrepareQueryParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -439,11 +414,9 @@ class CategoriesService {
       sortOrder = "DESC",
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_CATEGORY_FIELDS.includes(sortBy)
       ? sortBy
       : "createdAt";
@@ -460,7 +433,6 @@ class CategoriesService {
     };
   }
 
-  // Валидация параметров для постов категории
   static validateAndPreparePostsParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -470,11 +442,9 @@ class CategoriesService {
       sortOrder = "DESC",
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_POSTS_FIELDS.includes(sortBy)
       ? sortBy
       : "createdAt";

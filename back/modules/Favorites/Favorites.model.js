@@ -1,14 +1,9 @@
-/**
- * Модель Favorites - работа с базой данных
- */
 
 import db from "../../db/database.js";
 import { ValidationUtils } from "../../utils/index.js";
 
 export class FavoritesModel {
-  /**
-   * Добавить пост в избранное
-   */
+
   static async addFavorite(userId, postId) {
     const favoriteId = ValidationUtils.generateId();
     const query = `
@@ -20,9 +15,6 @@ export class FavoritesModel {
     return favoriteId;
   }
 
-  /**
-   * Удалить пост из избранного
-   */
   static async removeFavorite(userId, postId) {
     const query = `
       DELETE FROM favorites 
@@ -31,7 +23,6 @@ export class FavoritesModel {
 
     const result = await db.query(query, [userId, postId]);
 
-    // Проверяем affectedRows в результате
     if (Array.isArray(result) && result[0] && result[0].affectedRows) {
       return result[0].affectedRows > 0;
     } else if (result && result.affectedRows) {
@@ -41,9 +32,6 @@ export class FavoritesModel {
     return false;
   }
 
-  /**
-   * Проверить, находится ли пост в избранном у пользователя
-   */
   static async isFavorite(userId, postId) {
     const query = `
       SELECT id FROM favorites 
@@ -53,19 +41,15 @@ export class FavoritesModel {
 
     const result = await db.query(query, [userId, postId]);
 
-    // Обрабатываем разные форматы ответа от БД
     if (Array.isArray(result)) {
       return result.length > 0;
     } else if (result && typeof result === "object") {
-      return true; // Найдена одна запись
+      return true;
     }
 
     return false;
   }
 
-  /**
-   * Получить избранные посты пользователя с деталями
-   */
   static async getUserFavorites(userId, options = {}) {
     const {
       page = 1,
@@ -80,13 +64,11 @@ export class FavoritesModel {
     let whereConditions = ["f.userId = ?"];
     let queryParams = [userId];
 
-    // Фильтр по статусу поста
     if (postStatus) {
       whereConditions.push("p.status = ?");
       queryParams.push(postStatus);
     }
 
-    // Фильтр по дате
     if (dateRange) {
       const dateCondition = FavoritesModel._getDateRangeCondition(dateRange);
       if (dateCondition) {
@@ -126,7 +108,7 @@ export class FavoritesModel {
     console.log('🔍 Executing SQL query with params:', { userId, whereClause, queryParams, limit, offset });
     console.log('📝 Full SQL query:', query);
     
-    const favorites = await db.query(query, queryParams); // Убрали деструктуризацию!
+    const favorites = await db.query(query, queryParams);
 
     console.log('📊 SQL favorites RAW result:', {
       isArray: Array.isArray(favorites),
@@ -136,14 +118,13 @@ export class FavoritesModel {
       allItems: favorites
     });
 
-    // Преобразуем результат в нормальную структуру
     const processedFavorites = (Array.isArray(favorites) ? favorites : (favorites ? [favorites] : []))
-      .filter(fav => fav && fav.postId) // Фильтруем пустые результаты
+      .filter(fav => fav && fav.postId) 
       .map(fav => ({
-        id: fav.postId, // ID поста
+        id: fav.postId, 
         title: fav.title,
         content: fav.content,
-        images: fav.images, // JSON поле
+        images: fav.images, 
         status: fav.status,
         commentsCount: fav.commentsCount || 0,
         likesCount: fav.likesCount || 0,
@@ -162,9 +143,6 @@ export class FavoritesModel {
     return processedFavorites;
   }
 
-  /**
-   * Получить количество избранных постов пользователя
-   */
   static async getUserFavoritesCount(userId, filters = {}) {
     const { postStatus = null, dateRange = null } = filters;
 
@@ -194,7 +172,6 @@ export class FavoritesModel {
 
     const result = await db.query(query, queryParams);
 
-    // Обрабатываем результат
     if (Array.isArray(result) && result[0]) {
       return result[0].count || 0;
     } else if (result && typeof result === "object") {
@@ -204,9 +181,6 @@ export class FavoritesModel {
     return 0;
   }
 
-  /**
-   * Получить пользователей, добавивших пост в избранное
-   */
   static async getPostFavorites(postId, options = {}) {
     const { page = 1, limit = 10 } = options;
     const offset = (page - 1) * limit;
@@ -228,7 +202,6 @@ export class FavoritesModel {
 
     const favorites = await db.query(query, [postId]);
 
-    // Обрабатываем результат
     if (Array.isArray(favorites)) {
       return favorites;
     } else if (favorites && typeof favorites === "object") {
@@ -238,9 +211,6 @@ export class FavoritesModel {
     return [];
   }
 
-  /**
-   * Получить количество добавлений поста в избранное
-   */
   static async getPostFavoritesCount(postId) {
     const query = `
       SELECT COUNT(*) as count
@@ -251,7 +221,6 @@ export class FavoritesModel {
 
     const result = await db.query(query, [postId]);
 
-    // Обрабатываем результат
     if (Array.isArray(result) && result[0]) {
       return result[0].count || 0;
     } else if (result && typeof result === "object") {
@@ -261,14 +230,10 @@ export class FavoritesModel {
     return 0;
   }
 
-  /**
-   * Очистить все избранное пользователя
-   */
   static async clearUserFavorites(userId) {
     const query = `DELETE FROM favorites WHERE userId = ?`;
     const result = await db.query(query, [userId]);
 
-    // Обрабатываем результат
     if (Array.isArray(result) && result[0] && result[0].affectedRows) {
       return result[0].affectedRows;
     } else if (result && result.affectedRows) {
@@ -278,9 +243,6 @@ export class FavoritesModel {
     return 0;
   }
 
-  /**
-   * Получить статистику избранного (для админов)
-   */
   static async getFavoritesStats() {
     const queries = {
       totalFavorites: "SELECT COUNT(*) as count FROM favorites",
@@ -344,7 +306,6 @@ export class FavoritesModel {
           key === "uniqueUsers" ||
           key === "uniquePosts"
         ) {
-          // Для count запросов
           if (Array.isArray(result) && result[0]) {
             results[key] = result[0].count || 0;
           } else if (result && typeof result === "object") {
@@ -353,7 +314,6 @@ export class FavoritesModel {
             results[key] = 0;
           }
         } else {
-          // Для списков
           if (Array.isArray(result)) {
             results[key] = result;
           } else if (result && typeof result === "object") {
@@ -377,14 +337,10 @@ export class FavoritesModel {
     return results;
   }
 
-  /**
-   * Удалить избранное по ID (админ функция)
-   */
   static async deleteFavoriteById(favoriteId) {
     const query = `DELETE FROM favorites WHERE id = ?`;
     const result = await db.query(query, [favoriteId]);
 
-    // Обрабатываем результат
     if (Array.isArray(result) && result[0] && result[0].affectedRows) {
       return result[0].affectedRows > 0;
     } else if (result && result.affectedRows) {
@@ -394,9 +350,6 @@ export class FavoritesModel {
     return false;
   }
 
-  /**
-   * Получить детали избранного по ID
-   */
   static async getFavoriteById(favoriteId) {
     const query = `
       SELECT 
@@ -414,9 +367,6 @@ export class FavoritesModel {
     return result[0] || null;
   }
 
-  /**
-   * Приватный метод: получить условие для фильтра по дате
-   */
   static _getDateRangeCondition(dateRange) {
     switch (dateRange) {
       case "today":
@@ -432,9 +382,6 @@ export class FavoritesModel {
     }
   }
 
-  /**
-   * Приватный метод: получить поле для сортировки
-   */
   static _getSortField(sortBy) {
     const sortFields = {
       createdAt: "f.createdAt",

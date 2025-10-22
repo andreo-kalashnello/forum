@@ -44,14 +44,12 @@
   cursor: not-allowed;
 }
 
-/* Состояние загрузки */
 .like-btn.processing,
 .dislike-btn.processing {
   opacity: 0.7;
   cursor: wait;
 }
 
-/* Стили для своего контента (серые, неактивные) */
 .like-btn.own-content,
 .dislike-btn.own-content {
   background-color: #f3f4f6;
@@ -94,7 +92,6 @@
   text-align: center;
 }
 
-/* Small variant for comments */
 .like-buttons.small .like-btn,
 .like-buttons.small .dislike-btn {
   padding: 0.25rem 0.5rem;

@@ -54,7 +54,6 @@ const PostDetailPage = () => {
   return (
     <div className="post-detail-page">
       <div className="post-detail-container">
-        {/* Header with title and actions */}
         <div className="post-header">
           <div className="post-title-wrapper">
             <h1>{currentPost.title}</h1>
@@ -76,7 +75,6 @@ const PostDetailPage = () => {
           )}
         </div>
 
-        {/* Meta information */}
         <div className="post-meta">
           <div className="post-author-info">
             <Link to={`/profile/${currentPost.authorId}`} className="author-link">
@@ -99,16 +97,11 @@ const PostDetailPage = () => {
               <span className="stat-value">{currentPost.commentsCount || 0}</span>
               <span className="stat-label">answers</span>
             </div>
-            {/* Views временно отключены - нет в БД
-            <div className="stat-item">
-              <span className="stat-value">{currentPost.views_count || 0}</span>
-              <span className="stat-label">views</span>
-            </div>
-            */}
+
           </div>
         </div>
 
-        {/* Categories */}
+
         {currentPost.categories && currentPost.categories.length > 0 && (
           <div className="post-categories">
             {currentPost.categories.map((category) => (
@@ -123,13 +116,11 @@ const PostDetailPage = () => {
           </div>
         )}
 
-        {/* Content */}
         <div 
           className="post-content"
           dangerouslySetInnerHTML={{ __html: currentPost.content }}
         />
 
-        {/* Comments section */}
         <CommentsList postId={id} />
       </div>
     </div>

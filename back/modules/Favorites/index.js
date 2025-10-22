@@ -1,6 +1,4 @@
-/**
- * Главный экспорт модуля Favorites
- */
+
 
 export { FavoritesModel } from './Favorites.model.js';
 export { FavoritesService } from './Favorites.service.js';

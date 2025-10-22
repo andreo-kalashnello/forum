@@ -1,7 +1,6 @@
 import db from '../../db/database.js';
 
 class UsersModel {
-  // Получить всех пользователей (с пагинацией и фильтрацией)
   static async getAllUsers(options = {}) {
     const {
       page = 1,
@@ -13,21 +12,17 @@ class UsersModel {
       sortOrder = 'DESC'
     } = options;
 
-    // Валидация параметров
     const validPage = Math.max(1, parseInt(page) || 1);
     const validLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
     const validOffset = (validPage - 1) * validLimit;
 
-    // Валидация сортировки
     const allowedSortFields = ['username', 'fullName', 'email', 'rating', 'createdAt', 'updatedAt'];
     const validSortBy = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
     const validSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) ? sortOrder.toUpperCase() : 'DESC';
 
-    // Базовый запрос
     let whereClause = '';
     let params = [];
 
-    // Построение WHERE условий
     const conditions = [];
     
     if (role && ['user', 'admin'].includes(role)) {
@@ -50,7 +45,6 @@ class UsersModel {
       whereClause = ' WHERE ' + conditions.join(' AND ');
     }
 
-    // Основной запрос с данными
     const dataQuery = `
       SELECT id, username, fullName, email, avatarUrl, rating, role, isBlocked, 
              emailVerified, createdAt, updatedAt
@@ -59,11 +53,9 @@ class UsersModel {
       LIMIT ${validLimit} OFFSET ${validOffset}
     `;
 
-    // Запрос для подсчета общего количества
     const countQuery = `SELECT COUNT(*) as total FROM users${whereClause}`;
 
     try {
-      // Выполняем запросы
       const [rows, countRows] = await Promise.all([
         db.query(dataQuery, params),
         db.query(countQuery, params)
@@ -86,7 +78,6 @@ class UsersModel {
     }
   }
 
-  // Получить пользователя по ID
   static async getUserById(userId) {
     const query = `
       SELECT 
@@ -112,7 +103,18 @@ class UsersModel {
     return rows[0] || null;
   }
 
-  // Получить пользователя по username
+  static async getUserByIdWithPassword(userId) {
+    const query = `
+      SELECT id, username, password
+      FROM users 
+      WHERE id = ?
+      LIMIT 1
+    `;
+    
+    const rows = await db.query(query, [userId]);
+    return rows[0] || null;
+  }
+
   static async getUserByUsername(username) {
     const query = `
       SELECT id, username, fullName, email, avatarUrl, rating, role, isBlocked,
@@ -126,13 +128,11 @@ class UsersModel {
     return rows[0] || null;
   }
 
-  // Обновить профиль пользователя
   static async updateUser(userId, updateData) {
     const allowedFields = ['username', 'fullName', 'email', 'avatarUrl'];
     const updates = [];
     const params = [];
 
-    // Фильтруем только разрешенные поля
     Object.keys(updateData).forEach(key => {
       if (allowedFields.includes(key) && updateData[key] !== undefined) {
         updates.push(`${key} = ?`);
@@ -144,7 +144,6 @@ class UsersModel {
       throw new Error('No valid fields to update');
     }
 
-    // Добавляем updatedAt
     updates.push('updatedAt = NOW()');
     params.push(userId);
 
@@ -163,7 +162,6 @@ class UsersModel {
     return await this.getUserById(userId);
   }
 
-  // Обновить аватар пользователя
   static async updateUserAvatar(userId, avatarUrl) {
     const query = `
       UPDATE users 
@@ -180,7 +178,6 @@ class UsersModel {
     return await this.getUserById(userId);
   }
 
-  // Заблокировать/разблокировать пользователя (только admin)
   static async toggleUserBlock(userId, isBlocked) {
     const query = `
       UPDATE users 
@@ -197,7 +194,6 @@ class UsersModel {
     return await this.getUserById(userId);
   }
 
-  // Изменить роль пользователя (только admin)
   static async updateUserRole(userId, role) {
     const query = `
       UPDATE users 
@@ -214,9 +210,7 @@ class UsersModel {
     return await this.getUserById(userId);
   }
 
-  // Удалить пользователя (только admin)
   static async deleteUser(userId) {
-    // Сначала проверяем существование пользователя
     const user = await this.getUserById(userId);
     if (!user) {
       throw new Error('User not found');
@@ -229,10 +223,9 @@ class UsersModel {
       throw new Error('Failed to delete user');
     }
 
-    return user; // Возвращаем данные удаленного пользователя
+    return user;
   }
 
-  // Обновить рейтинг пользователя (будет использоваться при лайках)
   static async updateUserRating(userId, newRating) {
     const query = `
       UPDATE users 
@@ -249,13 +242,6 @@ class UsersModel {
     return await this.getUserById(userId);
   }
 
-  // Пересчитать рейтинг пользователя на основе лайков/дизлайков
-  // 🎯 ===============================================
-  // 🎯 РАСЧЁТ РЕЙТИНГА ПОЛЬЗОВАТЕЛЯ - ОСНОВНАЯ ФОРМУЛА
-  // 🎯 ===============================================
-  // Формула: (лайки на постах × 2) + (лайки на комментариях × 1) 
-  //          - (дизлайки на постах × 1) - (дизлайки на комментариях × 0.5)
-  // Минимальный рейтинг: 0 (не может быть отрицательным)
   static async recalculateUserRating(userId) {
     const ratingQuery = `
       SELECT 
@@ -281,15 +267,11 @@ class UsersModel {
 
     const rows = await db.query(ratingQuery, [userId, userId, userId, userId]);
     
-    // ⚠️ ПРИМЕНЕНИЕ ФОРМУЛЫ:
-    // Math.max(0, ...) - рейтинг не может быть отрицательным
-    // Math.round() - округление до целого числа
     const newRating = Math.max(0, Math.round(rows[0].calculatedRating)); 
 
     return await this.updateUserRating(userId, newRating);
   }
 
-  // Получить статистику пользователей (для админки)
   static async getUsersStats() {
     const statsQuery = `
       SELECT 
@@ -305,6 +287,17 @@ class UsersModel {
 
     const rows = await db.query(statsQuery);
     return rows[0];
+  }
+
+  static async updatePassword(userId, hashedPassword) {
+    const query = `
+      UPDATE users 
+      SET password = ?, updatedAt = NOW() 
+      WHERE id = ?
+    `;
+    
+    await db.query(query, [hashedPassword, userId]);
+    return true;
   }
 }
 

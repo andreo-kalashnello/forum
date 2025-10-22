@@ -2,7 +2,6 @@ import PostsService from './Posts.service.js';
 import { POSTS_MESSAGES } from './Posts.constants.js';
 
 class PostsController {
-  // GET /api/posts - Получить все посты
   static async getAllPosts(req, res) {
     try {
       const result = await PostsService.getAllPosts(req.query, req.user);
@@ -23,7 +22,6 @@ class PostsController {
     }
   }
 
-  // GET /api/posts/:id - Получить пост по ID
   static async getPostById(req, res) {
     try {
       const post = await PostsService.getPostById(req.params.id, req.user);
@@ -41,7 +39,6 @@ class PostsController {
     }
   }
 
-  // POST /api/posts - Создать новый пост
   static async createPost(req, res) {
     try {
       const newPost = await PostsService.createPost(req.body, req.user);
@@ -59,7 +56,6 @@ class PostsController {
     }
   }
 
-  // PUT /api/posts/:id - Обновить пост
   static async updatePost(req, res) {
     try {
       const updatedPost = await PostsService.updatePost(
@@ -81,7 +77,6 @@ class PostsController {
     }
   }
 
-  // PATCH /api/posts/:id/status - Обновить статус поста (только админ)
   static async updatePostStatus(req, res) {
     try {
       const { status } = req.body;
@@ -112,7 +107,6 @@ class PostsController {
     }
   }
 
-  // DELETE /api/posts/:id - Удалить пост
   static async deletePost(req, res) {
     try {
       const deletedPost = await PostsService.deletePost(req.params.id, req.user);
@@ -130,7 +124,6 @@ class PostsController {
     }
   }
 
-  // GET /api/posts/user/:userId - Получить посты пользователя
   static async getUserPosts(req, res) {
     try {
       const result = await PostsService.getUserPosts(
@@ -155,7 +148,6 @@ class PostsController {
     }
   }
 
-  // GET /api/posts/search - Поиск постов
   static async searchPosts(req, res) {
     try {
       const { q: searchTerm } = req.query;
@@ -190,7 +182,6 @@ class PostsController {
     }
   }
 
-  // GET /api/posts/stats - Получить статистику постов (только админ)
   static async getPostsStats(req, res) {
     try {
       const stats = await PostsService.getPostsStats(req.user);
@@ -208,12 +199,10 @@ class PostsController {
     }
   }
 
-  // POST /api/posts/:id/toggle-status - Переключить статус поста активный/неактивный (только админ)
   static async togglePostStatus(req, res) {
     try {
       const post = await PostsService.getPostById(req.params.id, req.user);
       
-      // Определяем новый статус
       const newStatus = post.status === 'active' ? 'inactive' : 'active';
       
       const updatedPost = await PostsService.updatePostStatus(

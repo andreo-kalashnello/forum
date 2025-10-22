@@ -29,12 +29,10 @@ const RegisterPage = () => {
     resolver: yupResolver(schema),
   });
 
-  // Показываем ошибку через toast и очищаем
   useEffect(() => {
     if (error) {
       const errorMessage = error.message || error.error || 'Registration failed';
       showError(errorMessage);
-      // Очищаем ошибку после показа
       setTimeout(() => {
         dispatch(clearError());
       }, 100);

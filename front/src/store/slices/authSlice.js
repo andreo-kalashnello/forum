@@ -74,18 +74,16 @@ export const confirmPasswordReset = createAsyncThunk(
   }
 );
 
-// Initial state
 const initialState = {
   user: null,
   isAuthenticated: false,
   loading: false,
-  initialCheck: true, // true пока не проверили токен при старте
+  initialCheck: true, 
   error: null,
   passwordResetSent: false,
   passwordResetSuccess: false,
 };
 
-// Slice
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -102,7 +100,6 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Register
     builder
       .addCase(register.pending, (state) => {
         state.loading = true;
@@ -119,7 +116,6 @@ const authSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Login
     builder
       .addCase(login.pending, (state) => {
         state.loading = true;
@@ -136,7 +132,6 @@ const authSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Logout
     builder
       .addCase(logout.pending, (state) => {
         state.loading = true;
@@ -152,7 +147,6 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
       });
 
-    // Get current user
     builder
       .addCase(getCurrentUser.pending, (state) => {
         state.loading = true;
@@ -170,7 +164,6 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
       });
 
-    // Request password reset
     builder
       .addCase(requestPasswordReset.pending, (state) => {
         state.loading = true;
@@ -185,7 +178,6 @@ const authSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Confirm password reset
     builder
       .addCase(confirmPasswordReset.pending, (state) => {
         state.loading = true;

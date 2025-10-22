@@ -12,7 +12,6 @@ const CommentThread = ({ comment, postId, level = 0, parentComment = null, onEdi
 
   const handleReplySuccess = () => {
     setShowReplyForm(false);
-    // Комментарии автоматически обновятся через Redux
   };
 
   return (

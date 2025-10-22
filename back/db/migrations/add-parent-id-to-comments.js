@@ -4,7 +4,6 @@ const addParentIdToComments = async () => {
   try {
     console.log("🔄 Adding parentId column to comments table...");
 
-    // Добавляем колонку parentId
     await db.query(`
       ALTER TABLE comments 
       ADD COLUMN parentId VARCHAR(36) NULL AFTER postId,
@@ -23,7 +22,6 @@ const addParentIdToComments = async () => {
   }
 };
 
-// Запускаем миграцию если файл запущен напрямую
 if (import.meta.url === `file://${process.argv[1]}`) {
   addParentIdToComments()
     .then(() => {

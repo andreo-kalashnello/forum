@@ -25,12 +25,10 @@ const LoginPage = () => {
     resolver: yupResolver(schema),
   });
 
-  // Показываем ошибку через toast и очищаем
   useEffect(() => {
     if (error) {
       const errorMessage = error.message || error.error || 'Invalid username or password';
       showError(errorMessage);
-      // Очищаем ошибку после показа
       setTimeout(() => {
         dispatch(clearError());
       }, 100);

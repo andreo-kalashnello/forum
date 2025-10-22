@@ -7,14 +7,13 @@ class ValidationUtils {
   }
 
   static isValidUsername(username) {
-    // 3-30 символов, буквы, цифры, подчеркивание, дефис
     const usernameRegex = /^[a-zA-Z0-9_-]{3,30}$/;
     return usernameRegex.test(username);
   }
 
   static sanitizeString(str) {
     if (typeof str !== 'string') return '';
-    return str.trim().replace(/\s+/g, ' '); // убираем лишние пробелы
+    return str.trim().replace(/\s+/g, ' '); 
   }
 
   static generateId() {

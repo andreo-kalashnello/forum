@@ -45,7 +45,7 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api", (req, res) => {
   res.json({ 
-    message: "Welcome to USOF Forum API!",
+    message: "Welcome to ITchats API!",
     version: "1.0.0",
     documentation: "/api/docs"
   });

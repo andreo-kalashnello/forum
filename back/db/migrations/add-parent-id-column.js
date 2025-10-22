@@ -16,7 +16,6 @@ async function addParentIdColumn() {
 
     console.log('✅ Connected to database');
 
-    // Проверяем существует ли уже колонка
     console.log('📝 Checking if parentId column exists...');
     const [columns] = await connection.query(
       `SHOW COLUMNS FROM comments LIKE 'parentId'`
@@ -29,7 +28,6 @@ async function addParentIdColumn() {
 
     console.log('🔄 Adding parentId column to comments table...');
     
-    // Добавляем колонку
     await connection.query(`
       ALTER TABLE comments 
       ADD COLUMN parentId VARCHAR(36) NULL AFTER postId
@@ -37,7 +35,6 @@ async function addParentIdColumn() {
     
     console.log('✅ Column parentId added');
 
-    // Добавляем внешний ключ
     console.log('🔄 Adding foreign key constraint...');
     await connection.query(`
       ALTER TABLE comments 
@@ -47,7 +44,6 @@ async function addParentIdColumn() {
     
     console.log('✅ Foreign key constraint added');
 
-    // Добавляем индекс
     console.log('🔄 Adding index...');
     await connection.query(`
       CREATE INDEX idx_parent ON comments(parentId)
@@ -55,7 +51,6 @@ async function addParentIdColumn() {
     
     console.log('✅ Index added');
 
-    // Показываем итоговую структуру
     console.log('\n📊 Final table structure:');
     const [structure] = await connection.query('DESCRIBE comments');
     console.table(structure);
@@ -76,7 +71,6 @@ async function addParentIdColumn() {
   }
 }
 
-// Запускаем миграцию
 addParentIdColumn()
   .then(() => {
     console.log('\n🎉 All done!');

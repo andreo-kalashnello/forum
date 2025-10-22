@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import usersAPI from '../../api/users.api.js';
 
-// Async thunks
 export const fetchUserById = createAsyncThunk(
   'users/fetchUserById',
   async (userId, { rejectWithValue }) => {
@@ -52,8 +51,8 @@ export const fetchUserPosts = createAsyncThunk(
 
 const initialState = {
   users: [],
-  currentProfile: null, // Profile being viewed
-  userPosts: [], // Posts of the profile being viewed
+  currentProfile: null, 
+  userPosts: [], 
   loading: false,
   error: null,
 };
@@ -71,7 +70,6 @@ const usersSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch user by ID
     builder
       .addCase(fetchUserById.pending, (state) => {
         state.loading = true;
@@ -82,10 +80,8 @@ const usersSlice = createSlice({
         
         console.log('✅ fetchUserById fulfilled, payload:', action.payload);
         
-        // Handle nested response
         let user = null;
         if (action.payload.data) {
-          // Если data это объект с пользователем
           user = action.payload.data;
         } else if (action.payload.user) {
           user = action.payload.user;
@@ -101,7 +97,6 @@ const usersSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Update user profile
     builder
       .addCase(updateUserProfile.pending, (state) => {
         state.loading = true;
@@ -110,7 +105,6 @@ const usersSlice = createSlice({
       .addCase(updateUserProfile.fulfilled, (state, action) => {
         state.loading = false;
         
-        // Handle nested response
         let updatedUser;
         if (action.payload.data?.user) {
           updatedUser = action.payload.data.user;
@@ -127,7 +121,6 @@ const usersSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Upload avatar
     builder
       .addCase(uploadUserAvatar.pending, (state) => {
         state.loading = true;
@@ -136,7 +129,6 @@ const usersSlice = createSlice({
       .addCase(uploadUserAvatar.fulfilled, (state, action) => {
         state.loading = false;
         
-        // Update avatar in current profile
         if (state.currentProfile) {
           const avatarUrl = action.payload.data?.avatarUrl || action.payload.avatarUrl;
           if (avatarUrl) {
@@ -149,7 +141,6 @@ const usersSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Fetch user posts
     builder
       .addCase(fetchUserPosts.pending, (state) => {
         state.loading = true;
@@ -160,7 +151,6 @@ const usersSlice = createSlice({
         
         console.log('✅ fetchUserPosts fulfilled, payload:', action.payload);
         
-        // Handle nested response
         let posts = [];
         if (Array.isArray(action.payload)) {
           posts = action.payload;

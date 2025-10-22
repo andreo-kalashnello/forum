@@ -1,4 +1,4 @@
-/* Modal Overlay */
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -13,7 +13,6 @@
   padding: 1rem;
 }
 
-/* Modal Content */
 .modal-content {
   background-color: var(--color-bg-primary, white);
   border-radius: 12px;
@@ -24,7 +23,6 @@
   overflow-y: auto;
 }
 
-/* Modal Header */
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -60,7 +58,6 @@
   color: var(--color-text-primary, #333);
 }
 
-/* Category Form */
 .category-form {
   padding: 1.5rem;
 }
@@ -110,7 +107,6 @@
   min-height: 100px;
 }
 
-/* Modal Actions */
 .modal-actions {
   display: flex;
   gap: 1rem;
@@ -154,7 +150,6 @@
   background-color: var(--color-border, #e0e0e0);
 }
 
-/* Responsive */
 @media (max-width: 576px) {
   .modal-content {
     max-width: 95%;

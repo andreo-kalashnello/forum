@@ -12,7 +12,6 @@ import { POST_STATUS } from "../Posts/Posts.constants.js";
 import ValidationUtils from "../../utils/validation.js";
 
 class CommentsService {
-  // Получить комментарии поста
   static async getPostComments(postId, queryParams, currentUser) {
     try {
       console.log("💬 Getting post comments:", {
@@ -21,14 +20,12 @@ class CommentsService {
         query: queryParams,
       });
 
-      // Валидация postId
       if (!ValidationUtils.isValidUUID(postId)) {
         const error = new Error(COMMENTS_MESSAGES.INVALID_POST_ID);
         error.status = 400;
         throw error;
       }
 
-      // Проверяем существование поста
       const post = await PostsModel.getPostById(postId);
       if (!post) {
         const error = new Error(COMMENTS_MESSAGES.POST_NOT_FOUND);
@@ -36,11 +33,7 @@ class CommentsService {
         throw error;
       }
 
-      // Проверяем доступ к посту
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
-        // Неавторизованный пользователь или обычный пользователь может видеть только:
-        // 1. Активные посты
-        // 2. Свои посты в любом статусе (если авторизован)
         if (
           (!currentUser || post.authorId !== currentUser.userId) &&
           post.status !== POST_STATUS.ACTIVE
@@ -51,10 +44,8 @@ class CommentsService {
         }
       }
 
-      // Валидация и подготовка параметров
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
 
-      // Если пользователь не админ, показываем только активные комментарии
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
         validatedParams.status = COMMENT_STATUS.ACTIVE;
       }
@@ -64,7 +55,6 @@ class CommentsService {
         validatedParams
       );
 
-      // Строим дерево комментариев
       const commentTree = this.buildCommentTree(result.comments);
 
       console.log("✅ Post comments retrieved:", {
@@ -83,7 +73,6 @@ class CommentsService {
     }
   }
 
-  // Получить конкретный комментарий
   static async getCommentById(commentId, currentUser) {
     try {
       console.log("💬 Getting comment by ID:", {
@@ -105,11 +94,7 @@ class CommentsService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
-        // Неавторизованный пользователь или обычный пользователь может видеть только:
-        // 1. Активные комментарии
-        // 2. Свои комментарии в любом статусе (если авторизован)
         if (
           (!currentUser || comment.authorId !== currentUser.userId) &&
           comment.status !== COMMENT_STATUS.ACTIVE
@@ -131,7 +116,6 @@ class CommentsService {
     }
   }
 
-  // Создать новый комментарий
   static async createComment(postId, commentData, currentUser) {
     try {
       console.log("💬 Creating new comment:", {
@@ -140,21 +124,18 @@ class CommentsService {
         contentLength: commentData.content?.length || 0,
       });
 
-      // Проверяем авторизацию
       if (!currentUser) {
         const error = new Error(COMMENTS_MESSAGES.AUTH_REQUIRED);
         error.status = 401;
         throw error;
       }
 
-      // Валидация postId
       if (!ValidationUtils.isValidUUID(postId)) {
         const error = new Error(COMMENTS_MESSAGES.INVALID_POST_ID);
         error.status = 400;
         throw error;
       }
 
-      // Проверяем существование поста
       const post = await PostsModel.getPostById(postId);
       if (!post) {
         const error = new Error(COMMENTS_MESSAGES.POST_NOT_FOUND);
@@ -162,17 +143,14 @@ class CommentsService {
         throw error;
       }
 
-      // Проверяем, можно ли комментировать этот пост
       if (post.status !== POST_STATUS.ACTIVE) {
         const error = new Error(COMMENTS_MESSAGES.INACTIVE_POST);
         error.status = 403;
         throw error;
       }
 
-      // Валидация данных комментария
       const validatedData = await this.validateCommentData(commentData);
 
-      // Если есть parentId, проверяем что родительский комментарий существует
       let parentId = null;
       if (commentData.parentId) {
         if (!ValidationUtils.isValidUUID(commentData.parentId)) {
@@ -188,7 +166,6 @@ class CommentsService {
           throw error;
         }
 
-        // Проверяем что родительский комментарий относится к тому же посту
         if (parentComment.postId !== postId) {
           const error = new Error('Parent comment belongs to different post');
           error.status = 400;
@@ -198,7 +175,6 @@ class CommentsService {
         parentId = commentData.parentId;
       }
 
-      // Создаем комментарий
       const newComment = await CommentsModel.createComment({
         authorId: currentUser.userId,
         postId,
@@ -219,7 +195,6 @@ class CommentsService {
     }
   }
 
-  // Обновить комментарий
   static async updateComment(commentId, updateData, currentUser) {
     try {
       console.log("💬 Updating comment:", {
@@ -228,7 +203,6 @@ class CommentsService {
         fields: Object.keys(updateData),
       });
 
-      // Проверяем авторизацию
       if (!currentUser) {
         const error = new Error(COMMENTS_MESSAGES.AUTH_REQUIRED);
         error.status = 401;
@@ -241,7 +215,6 @@ class CommentsService {
         throw error;
       }
 
-      // Получаем комментарий
       const comment = await CommentsModel.getCommentById(commentId);
       if (!comment) {
         const error = new Error(COMMENTS_MESSAGES.COMMENT_NOT_FOUND);
@@ -249,8 +222,6 @@ class CommentsService {
         throw error;
       }
 
-      // Проверяем права доступа
-      // Автор может обновить content, админ может обновить любые поля включая status
       const isAuthor = comment.authorId === currentUser.userId;
       const isAdmin = currentUser.role === USER_ROLES.ADMIN;
 
@@ -260,11 +231,9 @@ class CommentsService {
         throw error;
       }
 
-      // Валидация данных для обновления
       const validatedData = {};
 
       if (updateData.content !== undefined) {
-        // Только автор может изменить контент
         if (!isAuthor) {
           const error = new Error(COMMENTS_MESSAGES.AUTHOR_ONLY);
           error.status = 403;
@@ -276,7 +245,6 @@ class CommentsService {
       }
 
       if (updateData.status !== undefined) {
-        // Только админ может изменить статус
         if (!isAdmin) {
           const error = new Error(COMMENTS_MESSAGES.ADMIN_ONLY);
           error.status = 403;
@@ -310,7 +278,6 @@ class CommentsService {
     }
   }
 
-  // Удалить комментарий
   static async deleteComment(commentId, currentUser) {
     try {
       console.log("💬 Deleting comment:", {
@@ -318,7 +285,6 @@ class CommentsService {
         by: currentUser.username,
       });
 
-      // Проверяем авторизацию
       if (!currentUser) {
         const error = new Error(COMMENTS_MESSAGES.AUTH_REQUIRED);
         error.status = 401;
@@ -331,7 +297,6 @@ class CommentsService {
         throw error;
       }
 
-      // Получаем комментарий
       const comment = await CommentsModel.getCommentById(commentId);
       if (!comment) {
         const error = new Error(COMMENTS_MESSAGES.COMMENT_NOT_FOUND);
@@ -339,7 +304,6 @@ class CommentsService {
         throw error;
       }
 
-      // Проверяем права доступа
       const isAuthor = comment.authorId === currentUser.userId;
       const isAdmin = currentUser.role === USER_ROLES.ADMIN;
 
@@ -363,7 +327,6 @@ class CommentsService {
     }
   }
 
-  // Получить комментарии пользователя
   static async getUserComments(userId, queryParams, currentUser) {
     try {
       console.log("💬 Getting user comments:", {
@@ -379,7 +342,6 @@ class CommentsService {
 
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
 
-      // Если пользователь смотрит не свои комментарии и не админ - только активные
       if (
         (!currentUser || currentUser.userId !== userId) &&
         (!currentUser || currentUser.role !== USER_ROLES.ADMIN)
@@ -404,14 +366,12 @@ class CommentsService {
     }
   }
 
-  // Получить статистику комментариев (только админ)
   static async getCommentsStats(currentUser) {
     try {
       console.log("💬 Getting comments statistics:", {
         by: currentUser.username,
       });
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(COMMENTS_MESSAGES.ADMIN_ONLY);
         error.status = 403;
@@ -429,7 +389,6 @@ class CommentsService {
     }
   }
 
-  // Валидация и подготовка параметров запроса
   static validateAndPrepareQueryParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -439,14 +398,12 @@ class CommentsService {
       sortOrder = PAGINATION_DEFAULTS.SORT_ORDER,
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(
       COMMENT_VALIDATION.PAGINATION.MAX_LIMIT,
       Math.max(1, parseInt(limit) || PAGINATION_DEFAULTS.LIMIT)
     );
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_COMMENT_FIELDS.includes(sortBy)
       ? sortBy
       : PAGINATION_DEFAULTS.SORT_BY;
@@ -454,7 +411,6 @@ class CommentsService {
       ? sortOrder.toUpperCase()
       : PAGINATION_DEFAULTS.SORT_ORDER;
 
-    // Валидация статуса
     let validatedStatus = null;
     if (status && Object.values(COMMENT_STATUS).includes(status)) {
       validatedStatus = status;
@@ -469,11 +425,9 @@ class CommentsService {
     };
   }
 
-  // Валидация данных комментария
   static async validateCommentData(commentData) {
     const errors = [];
 
-    // Валидация content
     if (!commentData.content) {
       errors.push(COMMENTS_MESSAGES.CONTENT_REQUIRED);
     } else {
@@ -499,7 +453,6 @@ class CommentsService {
     };
   }
 
-  // Валидация контента комментария
   static async validateCommentContent(content) {
     if (!content) {
       const error = new Error(COMMENTS_MESSAGES.CONTENT_REQUIRED);
@@ -524,7 +477,6 @@ class CommentsService {
     return sanitized;
   }
 
-  // Валидация статуса комментария
   static async validateCommentStatus(status) {
     if (!Object.values(COMMENT_STATUS).includes(status)) {
       const error = new Error(COMMENTS_MESSAGES.INVALID_STATUS);
@@ -535,31 +487,25 @@ class CommentsService {
     return status;
   }
 
-  // Построение дерева комментариев
   static buildCommentTree(comments) {
     const commentMap = new Map();
     const rootComments = [];
 
-    // Создаём Map для быстрого поиска
     comments.forEach((comment) => {
       commentMap.set(comment.id, { ...comment, replies: [] });
     });
 
-    // Строим дерево
     comments.forEach((comment) => {
       const commentWithReplies = commentMap.get(comment.id);
       
       if (comment.parentId) {
-        // Это ответ на другой комментарий
         const parent = commentMap.get(comment.parentId);
         if (parent) {
           parent.replies.push(commentWithReplies);
         } else {
-          // Если родитель не найден (например, удалён), добавляем в корень
           rootComments.push(commentWithReplies);
         }
       } else {
-        // Это корневой комментарий
         rootComments.push(commentWithReplies);
       }
     });

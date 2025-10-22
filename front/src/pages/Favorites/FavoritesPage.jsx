@@ -12,7 +12,7 @@ const FavoritesPage = () => {
   useEffect(() => {
     console.log('🔄 FavoritesPage mounted, loading favorites...');
     dispatch(fetchFavorites());
-  }, [dispatch]); // Загружаем при каждом монтировании страницы
+  }, [dispatch]);
 
   const handleClearAll = async () => {
     if (window.confirm('Are you sure you want to remove all favorites?')) {

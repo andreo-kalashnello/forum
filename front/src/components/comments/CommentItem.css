@@ -52,7 +52,6 @@
   color: var(--color-primary);
 }
 
-/* 🎯 Стили для пометки ADMIN (как в ProfileHeader) */
 .admin-badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;

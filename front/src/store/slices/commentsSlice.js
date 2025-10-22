@@ -19,7 +19,6 @@ export const createComment = createAsyncThunk(
   async ({ postId, commentData }, { rejectWithValue, dispatch }) => {
     try {
       const data = await commentsAPI.createComment(postId, commentData);
-      // Перезагружаем все комментарии чтобы получить обновлённое дерево
       dispatch(fetchPostComments(postId));
       return data;
     } catch (error) {
@@ -33,7 +32,6 @@ export const updateComment = createAsyncThunk(
   async ({ commentId, commentData, postId }, { rejectWithValue, dispatch }) => {
     try {
       const data = await commentsAPI.updateComment(commentId, commentData);
-      // Перезагружаем комментарии для обновления дерева
       if (postId) {
         dispatch(fetchPostComments(postId));
       }
@@ -49,7 +47,6 @@ export const deleteComment = createAsyncThunk(
   async ({ commentId, postId }, { rejectWithValue, dispatch }) => {
     try {
       await commentsAPI.deleteComment(commentId);
-      // Перезагружаем комментарии для обновления дерева
       if (postId) {
         dispatch(fetchPostComments(postId));
       }
@@ -60,7 +57,6 @@ export const deleteComment = createAsyncThunk(
   }
 );
 
-// Initial state
 const initialState = {
   comments: [],
   loading: false,
@@ -69,7 +65,6 @@ const initialState = {
   sortOrder: 'desc',
 };
 
-// Slice
 const commentsSlice = createSlice({
   name: 'comments',
   initialState,

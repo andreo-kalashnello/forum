@@ -11,7 +11,6 @@ const AdminPage = () => {
   const location = useLocation();
   const { user } = useSelector((state) => state.auth);
 
-  // Проверка роли админа
   if (!user || user.role !== 'admin') {
     return (
       <div className="access-denied">

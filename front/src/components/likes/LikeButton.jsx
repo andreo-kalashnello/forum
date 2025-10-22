@@ -6,11 +6,11 @@ import './LikeButton.css';
 
 const LikeButton = ({ 
   targetId, 
-  targetType, // 'post' or 'comment'
+  targetType,
   initialLikes = 0, 
   initialDislikes = 0,
-  authorId, // ID автора поста/комментария
-  onUpdate // callback to update parent component
+  authorId, 
+  onUpdate 
 }) => {
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
@@ -20,20 +20,16 @@ const LikeButton = ({
   const [dislikesCount, setDislikesCount] = useState(initialDislikes);
   const [isProcessing, setIsProcessing] = useState(false);
   
-  // Используем ref для отслеживания текущего состояния лайка
   const currentLikeRef = useRef(null);
 
-  // Get current user's like status (only if authenticated)
   const currentLike = isAuthenticated && (targetType === 'post' 
     ? userLikes.posts[targetId] 
     : userLikes.comments[targetId]);
   
-  // Обновляем ref при изменении currentLike из Redux
   useEffect(() => {
     currentLikeRef.current = currentLike;
   }, [currentLike]);
 
-  // Проверяем, является ли текущий пользователь автором
   const isOwnContent = isAuthenticated && user && authorId && user.id === authorId;
 
   useEffect(() => {
@@ -47,7 +43,6 @@ const LikeButton = ({
       return;
     }
 
-    // СТРОГАЯ блокировка - не даём кликать пока идёт запрос
     if (isProcessing) {
       console.log('⏸️ Click blocked - processing');
       return;
@@ -55,7 +50,6 @@ const LikeButton = ({
 
     setIsProcessing(true);
 
-    // Используем ref для получения АКТУАЛЬНОГО состояния
     const oldCurrentLike = currentLikeRef.current;
     const oldLikes = likesCount;
     const oldDislikes = dislikesCount;
@@ -63,7 +57,6 @@ const LikeButton = ({
     console.log('🎯 handleLike called:', { type, oldCurrentLike, targetId, oldLikes, oldDislikes });
 
     try {
-      // Отправляем тип который пользователь кликнул
       console.log('🌐 Sending to server:', { type, oldCurrentLike });
       
       const action = targetType === 'post' 
@@ -74,9 +67,7 @@ const LikeButton = ({
       
       console.log('✅ Server response:', result);
       
-      // Обновляем счётчики ТОЛЬКО из ответа сервера (это единственный источник правды!)
-      // result = { postId, type, data: { success, message, data: { action, like, likesCount, dislikesCount } } }
-      const responseData = result.data?.data; // Вложенный data
+      const responseData = result.data?.data;
       
       if (responseData) {
         const serverLikes = responseData.likesCount;
@@ -91,26 +82,14 @@ const LikeButton = ({
           setDislikesCount(serverDislikes);
         }
         
-        // Redux обновится автоматически через fulfilled
-        // useEffect подхватит изменение currentLike и обновит currentLikeRef
       }
       
     } catch (error) {
       console.error('❌ Failed to update like:', error);
-      // При ошибке не нужно откатывать, т.к. мы не делали оптимистичное обновление
     } finally {
       setIsProcessing(false);
     }
   };
-
-  // Логируем текущее состояние для отладки
-  // console.log(`🔍 LikeButton state for ${targetId}:`, {
-  //   currentLike,
-  //   currentLikeRef: currentLikeRef.current,
-  //   likesCount,
-  //   dislikesCount,
-  //   isActive: currentLike === 'like'
-  // });
 
   return (
     <div className="like-buttons">

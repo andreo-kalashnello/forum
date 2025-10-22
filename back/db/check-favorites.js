@@ -23,7 +23,6 @@ const checkFavorites = async () => {
     const result = Array.isArray(rows) ? rows : (rows ? [rows] : []);
     console.log(`Total favorites: ${result.length}\n`);
     
-    // Group by user
     const byUser = {};
     for (const fav of result) {
       if (!byUser[fav.username]) {

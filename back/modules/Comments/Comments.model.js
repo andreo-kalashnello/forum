@@ -2,7 +2,6 @@ import db from "../../db/database.js";
 import { v4 as uuidv4 } from "uuid";
 
 class CommentsModel {
-  // Получить комментарии поста с пагинацией
   static async getPostComments(postId, options = {}) {
     const {
       page = 1,
@@ -24,7 +23,6 @@ class CommentsModel {
         "typeof limit": typeof limit,
       });
 
-      // Основной запрос для получения комментариев
       let dataQuery = `
         SELECT 
           c.id,
@@ -46,7 +44,6 @@ class CommentsModel {
         WHERE c.postId = ?
       `;
 
-      // Запрос для подсчета
       let countQuery = `
         SELECT COUNT(*) as total
         FROM comments c
@@ -56,7 +53,6 @@ class CommentsModel {
       const baseParams = [postId];
       const countParams = [postId];
 
-      // Добавляем фильтр по статусу если указан
       if (status) {
         const statusCondition = ` AND c.status = ?`;
         dataQuery += statusCondition;
@@ -65,7 +61,6 @@ class CommentsModel {
         countParams.push(status);
       }
 
-      // Валидируем поле сортировки для безопасности
       const allowedSortFields = [
         "createdAt",
         "updatedAt",
@@ -79,15 +74,12 @@ class CommentsModel {
         ? sortOrder.toUpperCase()
         : "ASC";
 
-      // Убеждаемся что page и limit - числа
       const safeLimit = Math.max(1, parseInt(limit) || 20);
       const safePage = Math.max(1, parseInt(page) || 1);
       const offset = (safePage - 1) * safeLimit;
 
-      // Сортировка (безопасная вставка)
       dataQuery += ` ORDER BY c.${safeSortBy} ${safeSortOrder}`;
 
-      // Пагинация (прямая вставка, так как параметры безопасны)
       dataQuery += ` LIMIT ${safeLimit} OFFSET ${offset}`;
 
       console.log("📝 Executing queries:", {
@@ -100,7 +92,6 @@ class CommentsModel {
         offset,
       });
 
-      // Выполняем запросы по отдельности для диагностики
       console.log("📝 Executing data query first...");
       const comments = await db.query(dataQuery, baseParams);
       console.log("✅ Data query completed, results:", comments.length);
@@ -138,7 +129,6 @@ class CommentsModel {
     }
   }
 
-  // Получить комментарий по ID
   static async getCommentById(commentId) {
     try {
       const query = `
@@ -171,7 +161,6 @@ class CommentsModel {
     }
   }
 
-  // Создать новый комментарий
   static async createComment(commentData) {
     const { authorId, postId, content, parentId = null } = commentData;
     const commentId = uuidv4();
@@ -184,7 +173,6 @@ class CommentsModel {
 
       await db.query(query, [commentId, authorId, postId, parentId, content]);
 
-      // Возвращаем созданный комментарий
       return await this.getCommentById(commentId);
     } catch (error) {
       console.error("❌ Create comment error:", error.message);
@@ -192,7 +180,6 @@ class CommentsModel {
     }
   }
 
-  // Обновить комментарий
   static async updateComment(commentId, updateData) {
     try {
       const { content, status } = updateData;
@@ -230,7 +217,6 @@ class CommentsModel {
     }
   }
 
-  // Удалить комментарий
   static async deleteComment(commentId) {
     try {
       const comment = await this.getCommentById(commentId);
@@ -253,7 +239,6 @@ class CommentsModel {
     }
   }
 
-  // Получить комментарии пользователя
   static async getUserComments(userId, options = {}) {
     const {
       page = 1,
@@ -298,7 +283,6 @@ class CommentsModel {
         countParams.push(status);
       }
 
-      // Валидируем поле сортировки для безопасности
       const allowedSortFields = [
         "createdAt",
         "updatedAt",
@@ -314,14 +298,12 @@ class CommentsModel {
 
       dataQuery += ` ORDER BY c.${safeSortBy} ${safeSortOrder}`;
 
-      // Убеждаемся что page и limit - числа
       const safeLimit = Math.max(1, parseInt(limit) || 20);
       const safePage = Math.max(1, parseInt(page) || 1);
       const offset = (safePage - 1) * safeLimit;
 
       dataQuery += ` LIMIT ${safeLimit} OFFSET ${offset}`;
 
-      // Выполняем запросы по отдельности
       const comments = await db.query(dataQuery, baseParams);
       const countResult = await db.query(countQuery, countParams);
 
@@ -345,7 +327,6 @@ class CommentsModel {
     }
   }
 
-  // Получить статистику комментариев
   static async getCommentsStats() {
     try {
       const statsQuery = `
@@ -404,7 +385,6 @@ class CommentsModel {
     }
   }
 
-  // Проверить существование комментария
   static async commentExists(commentId) {
     try {
       const query = "SELECT id FROM comments WHERE id = ?";
@@ -416,7 +396,6 @@ class CommentsModel {
     }
   }
 
-  // Обновить счетчик лайков комментария
   static async updateLikesCount(commentId, increment = true) {
     try {
       const query = `

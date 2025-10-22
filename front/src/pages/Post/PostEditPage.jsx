@@ -37,13 +37,11 @@ const PostEditPage = () => {
 
   useEffect(() => {
     if (currentPost) {
-      // Check if user can edit
       if (user?.id !== currentPost.authorId && user?.role !== 'admin') {
         navigate(`/posts/${id}`);
         return;
       }
 
-      // Set form values
       reset({
         title: currentPost.title,
         content: currentPost.content,

@@ -1,10 +1,9 @@
-// Likes Model - работа с базой данных
+
 import db from '../../db/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export default class LikesModel {
 
-  // Добавить или обновить лайк
   static async addOrUpdateLike(likeData) {
     const { authorId, entityId, entityType, type } = likeData;
 
@@ -16,23 +15,19 @@ export default class LikesModel {
         type 
       });
 
-      // Проверяем, есть ли уже лайк от этого пользователя
       const existingLike = await this.getUserLikeForEntity(authorId, entityId, entityType);
 
       if (existingLike) {
         if (existingLike.type === type) {
-          // Если тот же тип лайка - удаляем (toggle)
           await this.deleteLike(existingLike.id);
           console.log('✅ Like removed (toggle):', existingLike.id);
           return { action: 'removed', likeId: existingLike.id };
         } else {
-          // Если другой тип - обновляем
           const updatedLike = await this.updateLike(existingLike.id, { type });
           console.log('✅ Like updated:', updatedLike.id);
           return { action: 'updated', like: updatedLike };
         }
       } else {
-        // Создаем новый лайк
         const newLike = await this.createLike(likeData);
         console.log('✅ Like created:', newLike.id);
         return { action: 'created', like: newLike };
@@ -43,7 +38,6 @@ export default class LikesModel {
     }
   }
 
-  // Создать новый лайк
   static async createLike(likeData) {
     const { authorId, entityId, entityType, type } = likeData;
     const likeId = uuidv4();
@@ -56,7 +50,6 @@ export default class LikesModel {
 
       await db.query(query, [likeId, authorId, entityId, entityType, type]);
 
-      // Возвращаем созданный лайк
       return await this.getLikeById(likeId);
     } catch (error) {
       console.error('❌ Create like error:', error.message);
@@ -64,7 +57,6 @@ export default class LikesModel {
     }
   }
 
-  // Обновить лайк
   static async updateLike(likeId, updateData) {
     try {
       const { type } = updateData;
@@ -77,7 +69,6 @@ export default class LikesModel {
 
       await db.query(query, [type, likeId]);
 
-      // Возвращаем обновленный лайк
       return await this.getLikeById(likeId);
     } catch (error) {
       console.error('❌ Update like error:', error.message);
@@ -85,7 +76,6 @@ export default class LikesModel {
     }
   }
 
-  // Удалить лайк
   static async deleteLike(likeId) {
     try {
       const like = await this.getLikeById(likeId);
@@ -104,7 +94,6 @@ export default class LikesModel {
     }
   }
 
-  // Получить лайк по ID
   static async getLikeById(likeId) {
     try {
       const query = `
@@ -130,7 +119,6 @@ export default class LikesModel {
     }
   }
 
-  // Получить лайк пользователя для конкретной сущности
   static async getUserLikeForEntity(authorId, entityId, entityType) {
     try {
       const query = `
@@ -153,7 +141,6 @@ export default class LikesModel {
     }
   }
 
-  // Получить лайки сущности (поста или комментария)
   static async getEntityLikes(entityId, entityType, options = {}) {
     const {
       page = 1,
@@ -174,7 +161,6 @@ export default class LikesModel {
         sortOrder 
       });
 
-      // Основной запрос для получения лайков
       let dataQuery = `
         SELECT 
           l.id,
@@ -191,7 +177,6 @@ export default class LikesModel {
         WHERE l.entityId = ? AND l.entityType = ?
       `;
 
-      // Запрос для подсчета
       let countQuery = `
         SELECT 
           COUNT(*) as total,
@@ -204,7 +189,6 @@ export default class LikesModel {
       const baseParams = [entityId, entityType];
       const countParams = [entityId, entityType];
 
-      // Добавляем фильтр по типу если указан
       if (type) {
         const typeCondition = ` AND l.type = ?`;
         dataQuery += typeCondition;
@@ -213,23 +197,18 @@ export default class LikesModel {
         countParams.push(type);
       }
 
-      // Валидируем поле сортировки для безопасности
       const allowedSortFields = ['createdAt', 'type'];
       const safeSortBy = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
       const safeSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) ? sortOrder.toUpperCase() : 'DESC';
 
-      // Сортировка
       dataQuery += ` ORDER BY l.${safeSortBy} ${safeSortOrder}`;
 
-      // Убеждаемся что page и limit - числа
       const safeLimit = Math.max(1, parseInt(limit) || 20);
       const safePage = Math.max(1, parseInt(page) || 1);
       const offset = (safePage - 1) * safeLimit;
       
-      // Пагинация
       dataQuery += ` LIMIT ${safeLimit} OFFSET ${offset}`;
 
-      // Выполняем запросы по отдельности
       const likes = await db.query(dataQuery, baseParams);
       const countResult = await db.query(countQuery, countParams);
 
@@ -267,7 +246,6 @@ export default class LikesModel {
     }
   }
 
-  // Получить лайки пользователя
   static async getUserLikes(userId, options = {}) {
     const {
       page = 1,
@@ -323,21 +301,18 @@ export default class LikesModel {
         countParams.push(type);
       }
 
-      // Валидируем поле сортировки для безопасности
       const allowedSortFields = ['createdAt', 'type', 'entityType'];
       const safeSortBy = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
       const safeSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) ? sortOrder.toUpperCase() : 'DESC';
 
       dataQuery += ` ORDER BY l.${safeSortBy} ${safeSortOrder}`;
       
-      // Убеждаемся что page и limit - числа
       const safeLimit = Math.max(1, parseInt(limit) || 20);
       const safePage = Math.max(1, parseInt(page) || 1);
       const offset = (safePage - 1) * safeLimit;
       
       dataQuery += ` LIMIT ${safeLimit} OFFSET ${offset}`;
 
-      // Выполняем запросы по отдельности
       const likes = await db.query(dataQuery, baseParams);
       const countResult = await db.query(countQuery, countParams);
 
@@ -361,7 +336,6 @@ export default class LikesModel {
     }
   }
 
-  // Получить статистику лайков
   static async getLikesStats() {
     try {
       const statsQuery = `
@@ -421,7 +395,6 @@ export default class LikesModel {
         LIMIT 10
       `;
 
-      // Выполняем запросы по отдельности
       const stats = await db.query(statsQuery);
       const topLikedPosts = await db.query(topLikedPostsQuery);
       const topLikedComments = await db.query(topLikedCommentsQuery);
@@ -439,7 +412,6 @@ export default class LikesModel {
     }
   }
 
-  // Обновить счетчики лайков для поста
   static async updatePostLikesCount(postId) {
     try {
       const query = `
@@ -462,7 +434,6 @@ export default class LikesModel {
     }
   }
 
-  // Обновить счетчики лайков для комментария
   static async updateCommentLikesCount(commentId) {
     try {
       const query = `
@@ -485,14 +456,8 @@ export default class LikesModel {
     }
   }
 
-  // Обновить рейтинг пользователя
-  // 🎯 РАСЧЁТ РЕЙТИНГА (альтернативная реализация через SQL)
-  // Вызывается автоматически после каждого лайка/дизлайка
-  // Основная реализация находится в: back/modules/Users/Users.model.js → recalculateUserRating()
   static async updateUserRating(userId) {
     try {
-      // Продвинутая формула рейтинга:
-      // (Лайки на постах × 2) + (Лайки на комментариях × 1) - (Дизлайки на постах × 1) - (Дизлайки на комментариях × 0.5)
       const query = `
         UPDATE users 
         SET rating = GREATEST(0, ROUND(

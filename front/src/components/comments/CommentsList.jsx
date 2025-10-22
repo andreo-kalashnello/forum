@@ -24,13 +24,11 @@ const CommentsList = ({ postId }) => {
 
   const handleSortChange = (newSortBy) => {
     if (sortBy === newSortBy) {
-      // Toggle order if same sort option
       dispatch(setSortOptions({
         sortBy: newSortBy,
         sortOrder: sortOrder === 'desc' ? 'asc' : 'desc',
       }));
     } else {
-      // Set new sort option with default order
       dispatch(setSortOptions({
         sortBy: newSortBy,
         sortOrder: 'desc',
@@ -40,7 +38,6 @@ const CommentsList = ({ postId }) => {
 
   const handleEdit = (comment) => {
     setEditingComment(comment);
-    // Scroll to form
     document.querySelector('.comment-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -48,7 +45,6 @@ const CommentsList = ({ postId }) => {
     setEditingComment(null);
   };
 
-  // Sort comments (only root comments)
   const sortedComments = [...comments].sort((a, b) => {
     if (sortBy === 'likes') {
       const aLikes = (a.likesCount || 0) - (a.dislikesCount || 0);
@@ -62,7 +58,6 @@ const CommentsList = ({ postId }) => {
     return 0;
   });
 
-  // Подсчёт общего количества комментариев (включая ответы)
   const countTotalComments = (comments) => {
     let total = comments.length;
     comments.forEach(comment => {

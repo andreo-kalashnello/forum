@@ -1,4 +1,4 @@
-# 🌐 USOF Forum - Full-Stack Application
+# 🌐 ITchats - Full-Stack Application
 
 A full-featured Q&A forum platform (StackOverflow-like) with modern React frontend and robust Node.js backend. The project demonstrates production-ready architecture, advanced features (nested comments, likes, favorites, admin panel), and comprehensive security.
 

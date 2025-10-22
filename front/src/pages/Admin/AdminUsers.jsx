@@ -30,7 +30,6 @@ const AdminUsers = () => {
     try {
       setLoading(true);
       const response = await usersAPI.getUsers(filters);
-      // Бэкенд возвращает { success: true, data: users, pagination }
       setUsers(response.data || []);
       setPagination(response.pagination || {});
     } catch (err) {

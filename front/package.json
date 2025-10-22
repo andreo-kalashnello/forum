@@ -1,7 +1,7 @@
 {
   "name": "forum-frontend",
   "version": "1.0.0",
-  "description": "USOF Forum Frontend - React SPA",
+  "description": "ITchats Frontend - React SPA",
   "type": "module",
   "scripts": {
     "start": "vite",

@@ -1,5 +1,3 @@
-// Posts Module - Управление постами форума
-// Provides full CRUD operations for forum posts with categories, status management and permissions
 
 import PostsController from './Posts.controller.js';
 import PostsService from './Posts.service.js';

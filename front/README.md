@@ -1,4 +1,4 @@
-# 🎨 USOF Forum Frontend
+# 🎨 ITchats Frontend
 
 React-приложение для форума вопросов и ответов (аналог StackOverflow).
 

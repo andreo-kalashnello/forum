@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import favoritesAPI from '../../api/favorites.api.js';
 
-// Async thunks
 export const fetchFavorites = createAsyncThunk(
   'favorites/fetchFavorites',
   async (_, { rejectWithValue }) => {
@@ -38,15 +37,13 @@ export const clearAllFavorites = createAsyncThunk(
   }
 );
 
-// Initial state
 const initialState = {
   favorites: [],
-  favoriteIds: [], // Массив вместо Set
+  favoriteIds: [], 
   loading: false,
   error: null,
 };
 
-// Slice
 const favoritesSlice = createSlice({
   name: 'favorites',
   initialState,
@@ -54,7 +51,6 @@ const favoritesSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    // Optimistic update
     toggleFavoriteOptimistic: (state, action) => {
       const postId = action.payload;
       if (state.favoriteIds.includes(postId)) {
@@ -66,7 +62,6 @@ const favoritesSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch favorites
     builder
       .addCase(fetchFavorites.pending, (state) => {
         state.loading = true;
@@ -77,7 +72,6 @@ const favoritesSlice = createSlice({
         
         console.log('📥 Favorites API FULL response:', JSON.stringify(action.payload, null, 2));
         
-        // Структура ответа: { success, message, data: { favorites, pagination, user } }
         const favorites = action.payload?.data?.favorites || [];
         
         console.log('📥 Favorites extracted:', {
@@ -85,7 +79,6 @@ const favoritesSlice = createSlice({
           posts: favorites.map(f => ({ id: f.id, title: f.title }))
         });
         
-        // Обновляем state
         state.favorites = favorites;
         state.favoriteIds = favorites.map(f => f.id);
       })
@@ -94,7 +87,6 @@ const favoritesSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Toggle favorite
     builder
       .addCase(toggleFavorite.pending, (state) => {
         state.loading = true;
@@ -104,21 +96,16 @@ const favoritesSlice = createSlice({
         state.loading = false;
         const { postId, data } = action.payload;
         
-        // Структура: { postId, data: { success, message, data: { action, isFavorite } } }
         const responseData = data?.data;
         const isAdded = responseData?.action === 'added' || responseData?.isFavorite === true;
         
         console.log('⭐ Toggle favorite:', { postId, action: responseData?.action, isAdded });
         
         if (isAdded) {
-          // Добавляем только если его там нет
           if (!state.favoriteIds.includes(postId)) {
             state.favoriteIds.push(postId);
           }
-          // НЕ добавляем пост в favorites здесь - мы его не знаем
-          // Вместо этого будем перезагружать список через fetchFavorites
         } else {
-          // Убираем из массива
           state.favoriteIds = state.favoriteIds.filter(id => id !== postId);
           state.favorites = state.favorites.filter(f => f.id !== postId);
         }
@@ -128,7 +115,6 @@ const favoritesSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Clear all favorites
     builder
       .addCase(clearAllFavorites.pending, (state) => {
         state.loading = true;

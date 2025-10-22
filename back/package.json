@@ -11,7 +11,8 @@
     "start:dev": "node --env-file=../.env.local index.js",
     "start:prod": "node --env-file=../.env.prod index.js",
     "db:init": "node --env-file=../.env.local db/init.js",
-    "db:seed": "node --env-file=../.env.local db/seed-simple.js",
+    "db:seed": "node --env-file=../.env.local db/seed.js",
+    "db:seed:simple": "node --env-file=../.env.local db/seed-simple.js",
     "db:clear": "node --env-file=../.env.local db/clear.js",
     "db:clear-posts": "node --env-file=../.env.local db/clear-posts.js"
   },

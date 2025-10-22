@@ -1,13 +1,13 @@
-// Constants для Comments модуля
+
 import { AUTH_ROLES } from "../Auth/Auth.constants.js";
 
-// Статусы комментариев
+
 export const COMMENT_STATUS = {
   ACTIVE: "active",
   BLOCKED: "blocked",
 };
 
-// Валидационные правила
+
 export const COMMENT_VALIDATION = {
   CONTENT: {
     MIN_LENGTH: 10,
@@ -20,9 +20,8 @@ export const COMMENT_VALIDATION = {
   },
 };
 
-// Сообщения для пользователей
+
 export const COMMENTS_MESSAGES = {
-  // Успешные операции
   COMMENT_CREATED: "Comment created successfully",
   COMMENT_UPDATED: "Comment updated successfully",
   COMMENT_DELETED: "Comment deleted successfully",
@@ -31,7 +30,6 @@ export const COMMENTS_MESSAGES = {
   COMMENT_RETRIEVED: "Comment retrieved successfully",
   STATS_RETRIEVED: "Comments statistics retrieved successfully",
 
-  // Ошибки валидации
   INVALID_COMMENT_ID: "Invalid comment ID format",
   INVALID_POST_ID: "Invalid post ID format",
   INVALID_USER_ID: "Invalid user ID format",
@@ -42,7 +40,6 @@ export const COMMENTS_MESSAGES = {
   INVALID_PAGE: "Page must be a positive number",
   INVALID_LIMIT: "Limit must be between 1 and 100",
 
-  // Ошибки доступа
   COMMENT_NOT_FOUND: "Comment not found",
   POST_NOT_FOUND: "Post not found or not accessible",
   ACCESS_DENIED: "Access denied",
@@ -52,14 +49,12 @@ export const COMMENTS_MESSAGES = {
   AUTH_REQUIRED: "Authentication required",
   INACTIVE_POST: "Cannot comment on inactive or blocked posts",
 
-  // Ошибки операций
   COMMENT_CREATION_FAILED: "Failed to create comment",
   COMMENT_UPDATE_FAILED: "Failed to update comment",
   COMMENT_DELETE_FAILED: "Failed to delete comment",
   STATS_FETCH_FAILED: "Failed to fetch comments statistics",
 };
 
-// Поля для сортировки
 export const SORTABLE_COMMENT_FIELDS = [
   "createdAt",
   "updatedAt",
@@ -67,13 +62,11 @@ export const SORTABLE_COMMENT_FIELDS = [
   "status",
 ];
 
-// Значения по умолчанию для пагинации
 export const PAGINATION_DEFAULTS = {
   PAGE: COMMENT_VALIDATION.PAGINATION.DEFAULT_PAGE,
   LIMIT: COMMENT_VALIDATION.PAGINATION.DEFAULT_LIMIT,
   SORT_BY: "createdAt",
-  SORT_ORDER: "ASC", // Комментарии обычно показывают от старых к новым
+  SORT_ORDER: "ASC",
 };
 
-// Экспорт ролей пользователей для использования в сервисе
 export { AUTH_ROLES as USER_ROLES };

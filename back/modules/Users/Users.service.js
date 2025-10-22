@@ -1,7 +1,7 @@
 import UsersModel from './Users.model.js';
 import PostsModel from '../Posts/Posts.model.js';
 import CommentsModel from '../Comments/Comments.model.js';
-import { ValidationUtils } from '../../utils/index.js';
+import { ValidationUtils, PasswordUtils } from '../../utils/index.js';
 import { 
   USERS_MESSAGES, 
   USER_ROLES, 
@@ -11,7 +11,6 @@ import {
 } from './Users.constants.js';
 
 class UsersService {
-  // Получить список всех пользователей (только для админов)
   static async getAllUsers(queryParams, currentUser) {
     try {
       console.log('🔍 Users service getAllUsers called with:', {
@@ -20,14 +19,12 @@ class UsersService {
         isAdmin: currentUser.role === USER_ROLES.ADMIN
       });
       
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(USERS_MESSAGES.INSUFFICIENT_PERMISSIONS);
         error.status = 403;
         throw error;
       }
 
-      // Валидация и подготовка параметров запроса
       const options = this.validateAndPrepareQueryParams(queryParams);
       
       console.log('📋 Getting users list with options:', options);
@@ -47,7 +44,6 @@ class UsersService {
     }
   }
 
-  // Получить профиль пользователя
   static async getUserProfile(userId, currentUser) {
     try {
       console.log('👤 Getting user profile:', { 
@@ -69,12 +65,10 @@ class UsersService {
         throw error;
       }
 
-      // Если пользователь не авторизован или просматривает чужой профиль - возвращаем публичную информацию
       const isOwner = currentUser && currentUser.userId === userId;
       const isAdmin = currentUser && currentUser.role === USER_ROLES.ADMIN;
 
       if (!isOwner && !isAdmin) {
-        // Возвращаем только публичную информацию
         const { email, isBlocked, emailVerified, ...publicProfile } = user;
         console.log('✅ Public profile retrieved:', { userId: user.id, username: user.username });
         return publicProfile;
@@ -88,7 +82,6 @@ class UsersService {
     }
   }
 
-  // Обновить профиль пользователя
   static async updateUserProfile(userId, updateData, currentUser) {
     try {
       console.log('✏️ Updating user profile:', { userId, updatedBy: currentUser.userId });
@@ -99,14 +92,12 @@ class UsersService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN && currentUser.userId !== userId) {
         const error = new Error(USERS_MESSAGES.INSUFFICIENT_PERMISSIONS);
         error.status = 403;
         throw error;
       }
 
-      // Проверяем существование пользователя
       const existingUser = await UsersModel.getUserById(userId);
       if (!existingUser) {
         const error = new Error(USERS_MESSAGES.USER_NOT_FOUND);
@@ -114,7 +105,6 @@ class UsersService {
         throw error;
       }
 
-      // Валидация данных для обновления
       const validatedData = await this.validateUpdateData(updateData, userId);
 
       if (Object.keys(validatedData).length === 0) {
@@ -133,7 +123,6 @@ class UsersService {
     }
   }
 
-  // Обновить аватар пользователя
   static async updateUserAvatar(userId, avatarFile, currentUser) {
     try {
       console.log('🖼️ Updating user avatar:', { userId, updatedBy: currentUser.userId });
@@ -144,14 +133,12 @@ class UsersService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN && currentUser.userId !== userId) {
         const error = new Error(USERS_MESSAGES.INSUFFICIENT_PERMISSIONS);
         error.status = 403;
         throw error;
       }
 
-      // Проверяем существование пользователя
       const existingUser = await UsersModel.getUserById(userId);
       if (!existingUser) {
         const error = new Error(USERS_MESSAGES.USER_NOT_FOUND);
@@ -159,8 +146,6 @@ class UsersService {
         throw error;
       }
 
-      // TODO: Здесь будет логика загрузки файла через multer
-      // Пока просто обновляем URL аватара
       const avatarUrl = `/uploads/avatars/${userId}_${Date.now()}.jpg`;
       
       const updatedUser = await UsersModel.updateUserAvatar(userId, avatarUrl);
@@ -173,7 +158,6 @@ class UsersService {
     }
   }
 
-  // Заблокировать/разблокировать пользователя (только admin)
   static async toggleUserBlock(userId, isBlocked, currentUser) {
     try {
       console.log('🚫 Toggling user block:', { userId, isBlocked, by: currentUser.userId });
@@ -190,7 +174,6 @@ class UsersService {
         throw error;
       }
 
-      // Нельзя заблокировать самого себя
       if (currentUser.userId === userId) {
         const error = new Error(USERS_MESSAGES.CANNOT_BLOCK_SELF);
         error.status = 400;
@@ -216,7 +199,6 @@ class UsersService {
     }
   }
 
-  // Изменить роль пользователя (только admin)
   static async updateUserRole(userId, newRole, currentUser) {
     try {
       console.log('👑 Updating user role:', { userId, newRole, by: currentUser.userId });
@@ -233,14 +215,12 @@ class UsersService {
         throw error;
       }
 
-      // Нельзя изменить свою роль
       if (currentUser.userId === userId) {
         const error = new Error(USERS_MESSAGES.CANNOT_CHANGE_OWN_ROLE);
         error.status = 400;
         throw error;
       }
 
-      // Валидация роли
       if (!Object.values(USER_ROLES).includes(newRole)) {
         const error = new Error(USERS_MESSAGES.INVALID_ROLE);
         error.status = 400;
@@ -264,7 +244,6 @@ class UsersService {
     }
   }
 
-  // Удалить пользователя (только admin)
   static async deleteUser(userId, currentUser) {
     try {
       console.log('🗑️ Deleting user:', { userId, by: currentUser.userId });
@@ -281,7 +260,6 @@ class UsersService {
         throw error;
       }
 
-      // Нельзя удалить самого себя
       if (currentUser.userId === userId) {
         const error = new Error(USERS_MESSAGES.CANNOT_DELETE_SELF);
         error.status = 400;
@@ -298,7 +276,6 @@ class UsersService {
     }
   }
 
-  // Получить статистику пользователей (только admin)
   static async getUsersStats(currentUser) {
     try {
       console.log('📊 Getting users statistics:', { by: currentUser.userId });
@@ -319,7 +296,6 @@ class UsersService {
     }
   }
 
-  // Обновить аватар пользователя
   static async updateUserAvatar(userId, avatarUrl) {
     try {
       console.log('📸 Updating user avatar:', { userId, avatarUrl });
@@ -347,7 +323,6 @@ class UsersService {
     }
   }
 
-  // Валидация и подготовка параметров запроса
   static validateAndPrepareQueryParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -359,11 +334,9 @@ class UsersService {
       sortOrder = 'DESC'
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_USER_FIELDS.includes(sortBy) ? sortBy : 'createdAt';
     const validatedSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) 
       ? sortOrder.toUpperCase() 
@@ -380,7 +353,6 @@ class UsersService {
     };
   }
 
-  // Валидация данных для обновления
   static async validateUpdateData(updateData, userId) {
     const validatedData = {};
 
@@ -393,7 +365,6 @@ class UsersService {
         throw error;
       }
 
-      // Проверяем уникальность username
       const existingUser = await UsersModel.getUserByUsername(username);
       if (existingUser && existingUser.id !== userId) {
         const error = new Error(USERS_MESSAGES.USERNAME_TAKEN);
@@ -426,14 +397,12 @@ class UsersService {
         throw error;
       }
 
-      // TODO: Проверить уникальность email
       validatedData.email = email;
     }
 
     return validatedData;
   }
 
-  // Получить посты пользователя
   static async getUserPosts(userId, queryParams, currentUser) {
     try {
       console.log('📝 Getting user posts:', { 
@@ -454,7 +423,6 @@ class UsersService {
         throw error;
       }
 
-      // Получаем посты пользователя через Posts.model
       const postsResult = await PostsModel.getAllPosts({
         ...queryParams,
         authorId: userId,
@@ -473,7 +441,6 @@ class UsersService {
     }
   }
 
-  // Получить комментарии пользователя
   static async getUserComments(userId, queryParams, currentUser) {
     try {
       console.log('💬 Getting user comments:', { 
@@ -494,7 +461,6 @@ class UsersService {
         throw error;
       }
 
-      // Получаем комментарии пользователя через Comments.model
       const commentsResult = await CommentsModel.getUserComments(userId, {
         ...queryParams,
         status: 'active'
@@ -508,6 +474,62 @@ class UsersService {
       return commentsResult || [];
     } catch (error) {
       console.error('❌ Get user comments error:', error.message);
+      throw error;
+    }
+  }
+
+  static async changePassword(userId, currentPassword, newPassword, requestingUser) {
+    try {
+      console.log('🔐 Change password request:', { userId, byUser: requestingUser.userId });
+
+      if (requestingUser.userId !== userId) {
+        const error = new Error(USERS_MESSAGES.INSUFFICIENT_PERMISSIONS);
+        error.status = 403;
+        throw error;
+      }
+
+      if (!currentPassword || !newPassword) {
+        const error = new Error('Current password and new password are required');
+        error.status = 400;
+        throw error;
+      }
+
+      if (newPassword.length < 6) {
+        const error = new Error('New password must be at least 6 characters long');
+        error.status = 400;
+        throw error;
+      }
+
+      if (currentPassword === newPassword) {
+        const error = new Error('New password must be different from current password');
+        error.status = 400;
+        throw error;
+      }
+
+      const user = await UsersModel.getUserByIdWithPassword(userId);
+      if (!user) {
+        const error = new Error(USERS_MESSAGES.USER_NOT_FOUND);
+        error.status = 404;
+        throw error;
+      }
+
+      try {
+        await PasswordUtils.comparePasswords(currentPassword, user.password);
+      } catch (error) {
+        const err = new Error('Current password is incorrect');
+        err.status = 401;
+        throw err;
+      }
+
+      const hashedPassword = await PasswordUtils.hashPassword(newPassword);
+
+      await UsersModel.updatePassword(userId, hashedPassword);
+
+      console.log('✅ Password changed successfully for user:', userId);
+
+      return { message: 'Password changed successfully' };
+    } catch (error) {
+      console.error('❌ Change password error:', error.message);
       throw error;
     }
   }

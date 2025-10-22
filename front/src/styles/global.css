@@ -6,7 +6,6 @@
 }
 
 :root {
-  /* Colors */
   --primary-color: #4f46e5;
   --primary-hover: #4338ca;
   --secondary-color: #6b7280;
@@ -15,7 +14,6 @@
   --warning-color: #f59e0b;
   --info-color: #3b82f6;
   
-  /* Alternative naming for consistency */
   --color-primary: #4f46e5;
   --color-primary-dark: #4338ca;
   --color-secondary: #6b7280;
@@ -25,7 +23,6 @@
   --color-warning: #f59e0b;
   --color-info: #3b82f6;
   
-  /* Backgrounds */
   --bg-primary: #ffffff;
   --bg-secondary: #f9fafb;
   --bg-tertiary: #f3f4f6;
@@ -35,7 +32,6 @@
   --color-bg-tertiary: #f3f4f6;
   --color-bg-hover: #e5e7eb;
   
-  /* Text */
   --text-primary: #111827;
   --text-secondary: #6b7280;
   --text-tertiary: #9ca3af;
@@ -44,24 +40,20 @@
   --color-text-secondary: #6b7280;
   --color-text-tertiary: #9ca3af;
   
-  /* Border */
   --border-color: #e5e7eb;
   --color-border: #e5e7eb;
   --border-radius: 8px;
   
-  /* Spacing */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
   
-  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   
-  /* Transitions */
   --transition-fast: 0.15s ease;
   --transition-normal: 0.3s ease;
   --transition-slow: 0.5s ease;
@@ -82,7 +74,6 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
-/* Typography */
 h1 {
   font-size: 2.5rem;
   font-weight: 700;
@@ -115,7 +106,6 @@ a:hover {
   color: var(--primary-hover);
 }
 
-/* Buttons */
 .btn {
   display: inline-block;
   padding: 10px 20px;
@@ -153,7 +143,6 @@ a:hover {
   cursor: not-allowed;
 }
 
-/* Forms */
 .form-group {
   margin-bottom: var(--spacing-md);
 }
@@ -196,14 +185,12 @@ a:hover {
   font-size: 0.875rem;
 }
 
-/* Container */
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--spacing-md);
 }
 
-/* Card */
 .card {
   background-color: var(--bg-primary);
   border-radius: var(--border-radius);
@@ -212,7 +199,6 @@ a:hover {
   margin-bottom: var(--spacing-md);
 }
 
-/* Loader */
 .loader {
   border: 3px solid var(--bg-tertiary);
   border-top: 3px solid var(--primary-color);
@@ -228,17 +214,14 @@ a:hover {
   100% { transform: rotate(360deg); }
 }
 
-/* Smooth Scroll */
 html {
   scroll-behavior: smooth;
 }
 
-/* Transitions for all interactive elements */
 a, button, input, textarea, select {
   transition: var(--transition-normal);
 }
 
-/* Focus styles */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -248,7 +231,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Fade In Animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -264,7 +246,6 @@ select:focus-visible {
   animation: fadeIn var(--transition-normal);
 }
 
-/* Slide In Animations */
 @keyframes slideInFromLeft {
   from {
     opacity: 0;
@@ -295,7 +276,6 @@ select:focus-visible {
   animation: slideInFromRight var(--transition-normal);
 }
 
-/* Scale Animation */
 @keyframes scaleIn {
   from {
     opacity: 0;
@@ -311,7 +291,6 @@ select:focus-visible {
   animation: scaleIn var(--transition-normal);
 }
 
-/* Pulse Animation */
 @keyframes pulse {
   0%, 100% {
     opacity: 1;
@@ -325,7 +304,6 @@ select:focus-visible {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Utility Classes */
 .text-center {
   text-align: center;
 }
@@ -360,7 +338,6 @@ select:focus-visible {
   gap: var(--spacing-lg);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   h1 {
     font-size: 2rem;

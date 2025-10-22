@@ -1,7 +1,6 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// Функция для загрузки .env файла
 const loadEnvFile = (filePath) => {
   try {
     const envFile = readFileSync(filePath, 'utf8');
@@ -20,7 +19,6 @@ const loadEnvFile = (filePath) => {
   }
 };
 
-// Загружаем .env.local файл
 loadEnvFile(resolve(process.cwd(), '../.env.local'));
 
 export const NODE_ENV = process.env.NODE_ENV || 'local';

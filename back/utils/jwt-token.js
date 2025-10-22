@@ -9,21 +9,20 @@ import {
 
 const cookieOptions = {
   httpOnly: true,
-  secure: false, // в продакшене должно быть true (HTTPS)
+  secure: false, 
   sameSite: 'lax',
   path: '/'
 };
 
-// Время жизни в миллисекундах
 const parseLifetime = (lifetime) => {
   const timeValue = parseInt(lifetime);
   const timeUnit = lifetime.slice(-1);
   
   switch (timeUnit) {
-    case 'm': return timeValue * 60 * 1000; // минуты
-    case 'h': return timeValue * 60 * 60 * 1000; // часы  
-    case 'd': return timeValue * 24 * 60 * 60 * 1000; // дни
-    default: return timeValue * 1000; // секунды
+    case 'm': return timeValue * 60 * 1000;
+    case 'h': return timeValue * 60 * 60 * 1000;
+    case 'd': return timeValue * 24 * 60 * 60 * 1000; 
+    default: return timeValue * 1000; 
   }
 };
 

@@ -1,10 +1,9 @@
-// Likes Controller - HTTP обработчики
+
 import LikesService from './Likes.service.js';
 import { LIKES_MESSAGES } from './Likes.constants.js';
 
 export default class LikesController {
 
-  // POST /api/posts/:id/like - Поставить/убрать лайк посту
   static async togglePostLike(req, res) {
     try {
       const { id: postId } = req.params;
@@ -30,7 +29,6 @@ export default class LikesController {
     }
   }
 
-  // POST /api/comments/:id/like - Поставить/убрать лайк комментарию
   static async toggleCommentLike(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -56,7 +54,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/posts/:id/likes - Получить лайки поста
   static async getPostLikes(req, res) {
     try {
       const { id: postId } = req.params;
@@ -76,7 +73,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/comments/:id/likes - Получить лайки комментария
   static async getCommentLikes(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -96,7 +92,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/likes/:id - Получить конкретный лайк
   static async getLikeById(req, res) {
     try {
       const { id: likeId } = req.params;
@@ -116,7 +111,6 @@ export default class LikesController {
     }
   }
 
-  // DELETE /api/likes/:id - Удалить лайк
   static async deleteLike(req, res) {
     try {
       const { id: likeId } = req.params;
@@ -136,7 +130,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/users/:id/likes - Получить лайки пользователя
   static async getUserLikes(req, res) {
     try {
       const { id: userId } = req.params;
@@ -156,7 +149,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/likes/stats - Получить статистику лайков (только админ)
   static async getLikesStats(req, res) {
     try {
       const stats = await LikesService.getLikesStats(req.user);
@@ -174,7 +166,6 @@ export default class LikesController {
     }
   }
 
-  // GET /api/users/me/likes - Получить мои лайки в формате словаря
   static async getMyLikes(req, res) {
     try {
       const likesMap = await LikesService.getMyLikesMap(req.user);

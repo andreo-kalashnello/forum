@@ -65,7 +65,6 @@ export const EyeOffIcon = ({ className = '', size = 20 }) => (
   </svg>
 );
 
-// Иконки для лайков и дизлайков
 export const ThumbUpIcon = ({ className = '', size = 18, filled = false }) => (
   <svg
     width={size}
@@ -104,7 +103,6 @@ export const ThumbDownIcon = ({ className = '', size = 18, filled = false }) => 
   </svg>
 );
 
-// Иконки для админ панели
 export const DashboardIcon = ({ className = '', size = 20 }) => (
   <svg
     width={size}

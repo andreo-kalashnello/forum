@@ -26,7 +26,6 @@ class Database {
 
   async createDatabase() {
     try {
-      // Подключаемся без указания базы данных
       const tempConnection = await mysql.createConnection({
         host: DB_HOST,
         port: DB_PORT,
@@ -35,7 +34,6 @@ class Database {
         charset: "utf8mb4",
       });
 
-      // Создаем базу данных если её нет
       await tempConnection.execute(
         `CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
       );
@@ -71,7 +69,6 @@ class Database {
   }
 }
 
-// Создаем глобальный экземпляр
 const db = new Database();
 
 export default db;

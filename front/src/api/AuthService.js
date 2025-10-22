@@ -29,7 +29,6 @@ class AuthService {
       console.log('✅ Registration successful:', data.user.username);
       return data;
     } catch (error) {
-      // Если это ошибка парсинга JSON, то это сетевая ошибка
       if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
         console.error('❌ Network error during registration');
         throw new Error('Network error - check if backend is running');
@@ -123,7 +122,6 @@ class AuthService {
       const data = await response.json();
       return data;
     } catch (error) {
-      // Не логируем 401 ошибки как ошибки - это нормально для незалогиненных пользователей
       if (error.message !== 'Access token required') {
         console.error('Get me error:', error);
       }

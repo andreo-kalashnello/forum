@@ -19,7 +19,6 @@ const CategoriesPage = () => {
     dispatch(fetchCategories());
   }, [dispatch]);
 
-  // Debug: log categories data
   useEffect(() => {
     if (categories && categories.length > 0) {
       console.log('📋 Categories Page - All categories:', categories);
@@ -93,7 +92,6 @@ const CategoriesPage = () => {
         </div>
       )}
 
-      {/* Create Category Modal */}
       <CreateCategoryModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

@@ -2,7 +2,6 @@ import db from '../../db/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
 class PostsModel {
-  // Получить все посты с фильтрацией и пагинацией
   static async getAllPosts(options = {}) {
     const {
       page = 1,
@@ -15,17 +14,14 @@ class PostsModel {
       sortOrder = 'DESC'
     } = options;
 
-    // Валидация параметров
     const validPage = Math.max(1, parseInt(page) || 1);
     const validLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
     const validOffset = (validPage - 1) * validLimit;
 
-    // Валидация сортировки
     const allowedSortFields = ['title', 'createdAt', 'updatedAt', 'status', 'authorId'];
     const validSortBy = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
     const validSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) ? sortOrder.toUpperCase() : 'DESC';
 
-    // Построение WHERE условий
     const conditions = [];
     let params = [];
 
@@ -52,7 +48,6 @@ class PostsModel {
 
     const whereClause = conditions.length > 0 ? ' WHERE ' + conditions.join(' AND ') : '';
 
-    // Основной запрос с JOIN для получения автора и счетчиков
     const dataQuery = `
       SELECT DISTINCT
         p.id, p.title, p.content, p.images, p.status, p.createdAt, p.updatedAt,
@@ -71,7 +66,6 @@ class PostsModel {
       LIMIT ${validLimit} OFFSET ${validOffset}
     `;
 
-    // Запрос для подсчета общего количества
     const countQuery = `
       SELECT COUNT(DISTINCT p.id) as total
       FROM posts p
@@ -88,7 +82,6 @@ class PostsModel {
 
       const total = countRows[0].total;
 
-      // Получаем категории для каждого поста
       const postsWithCategories = await this.addCategoriesToPosts(rows);
 
       return {
@@ -106,7 +99,6 @@ class PostsModel {
     }
   }
 
-  // Получить пост по ID
   static async getPostById(postId) {
     const query = `
       SELECT 
@@ -131,12 +123,10 @@ class PostsModel {
 
     const post = rows[0];
     
-    // Добавляем категории к посту
     const postsWithCategories = await this.addCategoriesToPosts([post]);
     return postsWithCategories[0];
   }
 
-  // Создать новый пост
   static async createPost(postData) {
     const postId = uuidv4();
     const { authorId, title, content, images = null, status = 'active' } = postData;
@@ -153,7 +143,6 @@ class PostsModel {
     return await this.getPostById(postId);
   }
 
-  // Обновить пост
   static async updatePost(postId, updateData) {
     const allowedFields = ['title', 'content', 'images'];
     const fieldsToUpdate = [];
@@ -192,7 +181,6 @@ class PostsModel {
     return await this.getPostById(postId);
   }
 
-  // Обновить статус поста (только админ)
   static async updatePostStatus(postId, status) {
     const query = `
       UPDATE posts 
@@ -209,18 +197,14 @@ class PostsModel {
     return await this.getPostById(postId);
   }
 
-  // Удалить пост
   static async deletePost(postId) {
-    // Сначала получаем пост для возврата данных
     const post = await this.getPostById(postId);
     if (!post) {
       throw new Error('Post not found');
     }
 
-    // Удаляем связи с категориями (CASCADE должен это делать автоматически)
     await db.query('DELETE FROM post_categories WHERE postId = ?', [postId]);
 
-    // Удаляем сам пост
     const result = await db.query('DELETE FROM posts WHERE id = ?', [postId]);
     
     if (result.affectedRows === 0) {
@@ -230,7 +214,6 @@ class PostsModel {
     return post;
   }
 
-  // Добавить категории к постам
   static async addCategoriesToPosts(posts) {
     if (!posts || posts.length === 0) {
       return posts;
@@ -252,7 +235,6 @@ class PostsModel {
 
     const categoryRows = await db.query(categoriesQuery, postIds);
 
-    // Группируем категории по постам
     const categoriesByPost = {};
     categoryRows.forEach(row => {
       if (!categoriesByPost[row.postId]) {
@@ -265,7 +247,6 @@ class PostsModel {
       });
     });
 
-    // Добавляем категории к каждому посту
     return posts.map(post => ({
       ...post,
       images: post.images ? JSON.parse(post.images) : [],
@@ -279,16 +260,13 @@ class PostsModel {
     }));
   }
 
-  // Добавить категории к посту
   static async addCategoriesToPost(postId, categoryIds) {
     if (!categoryIds || categoryIds.length === 0) {
       return;
     }
 
-    // Сначала удаляем старые связи
     await db.query('DELETE FROM post_categories WHERE postId = ?', [postId]);
 
-    // Добавляем новые связи
     const values = categoryIds.map(categoryId => [postId, categoryId]);
     const placeholders = values.map(() => '(?, ?)').join(',');
 
@@ -298,22 +276,18 @@ class PostsModel {
     await db.query(query, flatValues);
   }
 
-  // Получить посты по автору
   static async getPostsByAuthor(authorId, options = {}) {
     return await this.getAllPosts({ ...options, authorId });
   }
 
-  // Получить посты по категории
   static async getPostsByCategory(categoryId, options = {}) {
     return await this.getAllPosts({ ...options, categoryId });
   }
 
-  // Поиск постов
   static async searchPosts(searchTerm, options = {}) {
     return await this.getAllPosts({ ...options, search: searchTerm });
   }
 
-  // Получить статистику постов (для админов)
   static async getPostsStats() {
     const statsQuery = `
       SELECT 

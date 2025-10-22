@@ -51,15 +51,12 @@ const PostCreatePage = () => {
   const onSubmit = async (data) => {
     const result = await dispatch(createPost(data));
     if (!result.error) {
-      // Backend возвращает: { success: true, data: post, message }
-      // action.payload = весь response
       const newPost = result.payload?.data || result.payload;
       showSuccess('Post created successfully!');
       if (newPost?.id) {
         navigate(`/posts/${newPost.id}`);
       } else {
         console.error('Post created but no ID found:', result.payload);
-        // Fallback: редирект на главную
         navigate('/');
       }
     } else {

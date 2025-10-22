@@ -9,12 +9,10 @@
   border: 1px solid #e1e8ed;
 }
 
-/* Разные фоны для уровней вложенности */
 .comment-thread.level-0 .comment-wrapper {
   background-color: #ffffff;
 }
 
-/* Все ответы (любой уровень) имеют светло-серый фон */
 .comment-thread.level-1 .comment-wrapper,
 .comment-thread.level-2 .comment-wrapper,
 .comment-thread.level-3 .comment-wrapper,
@@ -23,21 +21,18 @@
   background-color: #f8f9fa;
 }
 
-/* Отступы для комментариев */
 .comment-replies {
   margin-top: 1rem;
   padding-left: 0;
   border-left: none;
 }
 
-/* Отступ ТОЛЬКО для первого уровня (level-0 -> level-1) */
 .comment-thread.level-0 > .comment-replies {
   margin-left: 2rem;
   padding-left: 1rem;
   border-left: 3px solid #e1e8ed;
 }
 
-/* Все последующие уровни БЕЗ дополнительных отступов */
 .comment-thread.level-1 > .comment-replies,
 .comment-thread.level-2 > .comment-replies,
 .comment-thread.level-3 > .comment-replies,
@@ -55,7 +50,6 @@
   }
 }
 
-/* Кнопки действий с комментарием */
 .comment-thread-actions {
   display: flex;
   gap: 1rem;
@@ -103,7 +97,6 @@
   color: #14171a;
 }
 
-/* Показатель адресата ответа */
 .reply-to {
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
@@ -121,7 +114,6 @@
   text-decoration: underline;
 }
 
-/* Форма ответа */
 .reply-form-container {
   margin-top: 1rem;
   padding: 1rem;
@@ -130,7 +122,6 @@
   border: 1px solid #1da1f2;
 }
 
-/* Анимация появления ответов */
 .comment-replies {
   animation: slideDown 0.3s ease-out;
 }
@@ -146,14 +137,12 @@
   }
 }
 
-/* Счетчик ответов */
 .replies-count {
   color: #657786;
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-/* Линия связи между комментариями */
 .comment-thread.level-1,
 .comment-thread.level-2,
 .comment-thread.level-3,
@@ -161,7 +150,6 @@
   position: relative;
 }
 
-/* Мобильная адаптация */
 @media (max-width: 480px) {
   .comment-wrapper {
     padding: 0.75rem;

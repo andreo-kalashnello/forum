@@ -70,7 +70,6 @@ const categoriesSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch all categories
     builder
       .addCase(fetchCategories.pending, (state) => {
         state.loading = true;
@@ -78,10 +77,7 @@ const categoriesSlice = createSlice({
       })
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.loading = false;
-        
-        // console.log('🔄 Redux: fetchCategories.fulfilled - raw payload:', action.payload);
-        
-        // Handle different response formats
+      
         if (Array.isArray(action.payload)) {
           state.categories = action.payload;
         } else if (action.payload.data?.categories) {
@@ -94,15 +90,12 @@ const categoriesSlice = createSlice({
           state.categories = [];
         }
         
-        // console.log('🔄 Redux: Categories set to:', state.categories);
-        // console.log('🔄 Redux: First category:', state.categories[0]);
       })
       .addCase(fetchCategories.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
-    // Fetch category by ID
     builder
       .addCase(fetchCategoryById.pending, (state) => {
         state.loading = true;
@@ -130,7 +123,6 @@ const categoriesSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Fetch category posts
     builder
       .addCase(fetchCategoryPosts.pending, (state) => {
         state.loading = true;
@@ -157,7 +149,6 @@ const categoriesSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Create category
     builder
       .addCase(createCategory.pending, (state) => {
         state.loading = true;
@@ -165,8 +156,6 @@ const categoriesSlice = createSlice({
       })
       .addCase(createCategory.fulfilled, (state, action) => {
         state.loading = false;
-        
-        // Add the new category to the list
         let newCategory = null;
         if (action.payload.data?.category) {
           newCategory = action.payload.data.category;

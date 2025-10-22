@@ -2,7 +2,6 @@ import CommentsService from "./Comments.service.js";
 import { COMMENTS_MESSAGES } from "./Comments.constants.js";
 
 class CommentsController {
-  // GET /api/posts/:id/comments - Получить комментарии поста
   static async getPostComments(req, res) {
     try {
       const { id: postId } = req.params;
@@ -28,7 +27,6 @@ class CommentsController {
     }
   }
 
-  // GET /api/comments/:id - Получить конкретный комментарий
   static async getCommentById(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -47,7 +45,6 @@ class CommentsController {
     }
   }
 
-  // POST /api/posts/:id/comments - Создать комментарий к посту
   static async createComment(req, res) {
     try {
       const { id: postId } = req.params;
@@ -70,7 +67,6 @@ class CommentsController {
     }
   }
 
-  // PUT /api/comments/:id - Обновить комментарий
   static async updateComment(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -93,7 +89,6 @@ class CommentsController {
     }
   }
 
-  // DELETE /api/comments/:id - Удалить комментарий
   static async deleteComment(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -115,7 +110,6 @@ class CommentsController {
     }
   }
 
-  // PATCH /api/comments/:id/status - Обновить статус комментария (только админ)
   static async updateCommentStatus(req, res) {
     try {
       const { id: commentId } = req.params;
@@ -140,7 +134,6 @@ class CommentsController {
     }
   }
 
-  // GET /api/users/:id/comments - Получить комментарии пользователя
   static async getUserComments(req, res) {
     try {
       const { id: userId } = req.params;
@@ -166,7 +159,6 @@ class CommentsController {
     }
   }
 
-  // GET /api/comments/stats - Получить статистику комментариев (только админ)
   static async getCommentsStats(req, res) {
     try {
       const stats = await CommentsService.getCommentsStats(req.user);

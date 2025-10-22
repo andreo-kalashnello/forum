@@ -58,10 +58,9 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-height: 4.8em; /* 3 lines * 1.6 line-height */
+  max-height: 4.8em; 
 }
 
-/* Placeholder style when no description */
 .category-description.no-description {
   color: var(--text-muted, #999);
   font-style: italic;

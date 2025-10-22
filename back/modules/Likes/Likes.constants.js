@@ -1,19 +1,16 @@
-// Constants для Likes модуля
+
 import { AUTH_ROLES } from '../Auth/Auth.constants.js';
 
-// Типы лайков
 export const LIKE_TYPE = {
   LIKE: 'like',
   DISLIKE: 'dislike'
 };
 
-// Типы сущностей, которые можно лайкать
 export const ENTITY_TYPE = {
   POST: 'post',
   COMMENT: 'comment'
 };
 
-// Валидационные правила
 export const LIKE_VALIDATION = {
   PAGINATION: {
     DEFAULT_PAGE: 1,
@@ -22,9 +19,7 @@ export const LIKE_VALIDATION = {
   }
 };
 
-// Сообщения для пользователей
 export const LIKES_MESSAGES = {
-  // Успешные операции
   LIKE_ADDED: 'Like added successfully',
   LIKE_REMOVED: 'Like removed successfully',
   LIKE_UPDATED: 'Like updated successfully',
@@ -32,7 +27,6 @@ export const LIKES_MESSAGES = {
   LIKE_RETRIEVED: 'Like retrieved successfully',
   STATS_RETRIEVED: 'Likes statistics retrieved successfully',
 
-  // Ошибки валидации
   INVALID_LIKE_ID: 'Invalid like ID format',
   INVALID_POST_ID: 'Invalid post ID format',
   INVALID_COMMENT_ID: 'Invalid comment ID format',
@@ -42,7 +36,6 @@ export const LIKES_MESSAGES = {
   INVALID_PAGE: 'Page must be a positive number',
   INVALID_LIMIT: 'Limit must be between 1 and 100',
 
-  // Ошибки доступа
   LIKE_NOT_FOUND: 'Like not found',
   POST_NOT_FOUND: 'Post not found or not accessible',
   COMMENT_NOT_FOUND: 'Comment not found or not accessible',
@@ -55,7 +48,6 @@ export const LIKES_MESSAGES = {
   INACTIVE_POST: 'Cannot like inactive or blocked posts',
   INACTIVE_COMMENT: 'Cannot like blocked comments',
 
-  // Ошибки операций
   LIKE_CREATION_FAILED: 'Failed to add like',
   LIKE_UPDATE_FAILED: 'Failed to update like',
   LIKE_DELETE_FAILED: 'Failed to remove like',
@@ -63,20 +55,17 @@ export const LIKES_MESSAGES = {
   RATING_UPDATE_FAILED: 'Failed to update user rating'
 };
 
-// Поля для сортировки
 export const SORTABLE_LIKE_FIELDS = [
   'createdAt',
   'type',
   'entityType'
 ];
 
-// Значения по умолчанию для пагинации
 export const PAGINATION_DEFAULTS = {
   PAGE: LIKE_VALIDATION.PAGINATION.DEFAULT_PAGE,
   LIMIT: LIKE_VALIDATION.PAGINATION.DEFAULT_LIMIT,
   SORT_BY: 'createdAt',
-  SORT_ORDER: 'DESC' // Новые лайки сначала
+  SORT_ORDER: 'DESC'
 };
 
-// Экспорт ролей пользователей для использования в сервисе
 export { AUTH_ROLES as USER_ROLES };

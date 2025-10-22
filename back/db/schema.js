@@ -4,7 +4,6 @@ const createTables = async () => {
   try {
     console.log("🗃️ Creating database tables...");
 
-    // 1. Таблица пользователей
     await db.query(`
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR(36) PRIMARY KEY,
@@ -29,7 +28,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 2. Таблица категорий
     await db.query(`
       CREATE TABLE IF NOT EXISTS categories (
         id VARCHAR(36) PRIMARY KEY,
@@ -42,7 +40,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 3. Таблица постов
     await db.query(`
       CREATE TABLE IF NOT EXISTS posts (
         id VARCHAR(36) PRIMARY KEY,
@@ -65,7 +62,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 4. Связь постов и категорий (many-to-many)
     await db.query(`
       CREATE TABLE IF NOT EXISTS post_categories (
         postId VARCHAR(36) NOT NULL,
@@ -77,7 +73,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 5. Таблица комментариев
     await db.query(`
       CREATE TABLE IF NOT EXISTS comments (
         id VARCHAR(36) PRIMARY KEY,
@@ -101,7 +96,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 6. Таблица лайков
     await db.query(`
       CREATE TABLE IF NOT EXISTS likes (
         id VARCHAR(36) PRIMARY KEY,
@@ -119,7 +113,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 7. Таблица сессий (для refresh токенов)
     await db.query(`
       CREATE TABLE IF NOT EXISTS user_sessions (
         id VARCHAR(36) PRIMARY KEY,
@@ -137,7 +130,6 @@ const createTables = async () => {
       ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
 
-    // 8. Таблица избранного (favorites)
     console.log("📂 Creating favorites table...");
     await db.query(`
       CREATE TABLE IF NOT EXISTS favorites (

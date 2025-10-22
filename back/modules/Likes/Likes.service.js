@@ -1,4 +1,4 @@
-// Likes Service - бизнес-логика
+
 import LikesModel from './Likes.model.js';
 import PostsModel from '../Posts/Posts.model.js';
 import CommentsModel from '../Comments/Comments.model.js';
@@ -17,7 +17,6 @@ import { COMMENT_STATUS } from '../Comments/Comments.constants.js';
 
 export default class LikesService {
 
-  // Добавить или обновить лайк (toggle)
   static async toggleLike(entityId, entityType, type, currentUser) {
     try {
       console.log('👍 Toggling like:', { 
@@ -27,7 +26,6 @@ export default class LikesService {
         by: currentUser.username 
       });
 
-      // Валидация entityId
       if (!ValidationUtils.isValidUUID(entityId)) {
         const error = new Error(
           entityType === ENTITY_TYPE.POST 
@@ -38,21 +36,18 @@ export default class LikesService {
         throw error;
       }
 
-      // Валидация entityType
       if (!Object.values(ENTITY_TYPE).includes(entityType)) {
         const error = new Error(LIKES_MESSAGES.INVALID_ENTITY_TYPE);
         error.status = 400;
         throw error;
       }
 
-      // Валидация type
       if (!Object.values(LIKE_TYPE).includes(type)) {
         const error = new Error(LIKES_MESSAGES.INVALID_LIKE_TYPE);
         error.status = 400;
         throw error;
       }
 
-      // Проверяем существование и доступность сущности
       let entity;
       if (entityType === ENTITY_TYPE.POST) {
         entity = await PostsModel.getPostById(entityId);
@@ -62,19 +57,12 @@ export default class LikesService {
           throw error;
         }
 
-        // Проверяем статус поста
         if (entity.status !== POST_STATUS.ACTIVE && (!currentUser || currentUser.role !== USER_ROLES.ADMIN)) {
           const error = new Error(LIKES_MESSAGES.INACTIVE_POST);
           error.status = 403;
           throw error;
         }
 
-        // Убрали проверку "нельзя лайкать свой пост" - теперь UI решает показывать ли кнопки
-        // if (entity.authorId === currentUser.userId) {
-        //   const error = new Error(LIKES_MESSAGES.CANNOT_LIKE_OWN_CONTENT);
-        //   error.status = 403;
-        //   throw error;
-        // }
       } else if (entityType === ENTITY_TYPE.COMMENT) {
         entity = await CommentsModel.getCommentById(entityId);
         if (!entity) {
@@ -83,22 +71,13 @@ export default class LikesService {
           throw error;
         }
 
-        // Проверяем статус комментария
         if (entity.status !== COMMENT_STATUS.ACTIVE && (!currentUser || currentUser.role !== USER_ROLES.ADMIN)) {
           const error = new Error(LIKES_MESSAGES.INACTIVE_COMMENT);
           error.status = 403;
           throw error;
         }
-
-        // Убрали проверку "нельзя лайкать свой комментарий" - теперь UI решает показывать ли кнопки
-        // if (entity.authorId === currentUser.userId) {
-        //   const error = new Error(LIKES_MESSAGES.CANNOT_LIKE_OWN_CONTENT);
-        //   error.status = 403;
-        //   throw error;
-        // }
       }
 
-      // Добавляем или обновляем лайк
       const result = await LikesModel.addOrUpdateLike({
         authorId: currentUser.userId,
         entityId,
@@ -106,22 +85,17 @@ export default class LikesService {
         type
       });
 
-      // Обновляем счетчики
       if (entityType === ENTITY_TYPE.POST) {
         await LikesModel.updatePostLikesCount(entityId);
       } else if (entityType === ENTITY_TYPE.COMMENT) {
         await LikesModel.updateCommentLikesCount(entityId);
       }
 
-      // 🎯 АВТОМАТИЧЕСКИЙ ПЕРЕСЧЁТ РЕЙТИНГА АВТОРА
-      // После каждого лайка/дизлайка пересчитываем рейтинг автора поста/комментария
-      // См. формулу в back/modules/Users/Users.model.js → recalculateUserRating()
       await LikesModel.updateUserRating(entity.authorId);
 
-      // Получаем актуальные счётчики лайков после обновления
       const likesStats = await LikesModel.getEntityLikes(entityId, entityType, {
         page: 1,
-        limit: 1 // Нам нужна только статистика
+        limit: 1
       });
 
       let message;
@@ -150,7 +124,7 @@ export default class LikesService {
         action: result.action,
         like: result.like || null,
         message,
-        stats: likesStats.stats // Возвращаем актуальные счётчики
+        stats: likesStats.stats 
       };
     } catch (error) {
       console.error('❌ Toggle like error:', error.message);
@@ -158,7 +132,6 @@ export default class LikesService {
     }
   }
 
-  // Получить лайки сущности
   static async getEntityLikes(entityId, entityType, queryParams, currentUser) {
     try {
       console.log('👍 Getting entity likes:', { 
@@ -168,7 +141,6 @@ export default class LikesService {
         query: queryParams 
       });
 
-      // Валидация entityId
       if (!ValidationUtils.isValidUUID(entityId)) {
         const error = new Error(
           entityType === ENTITY_TYPE.POST 
@@ -179,14 +151,12 @@ export default class LikesService {
         throw error;
       }
 
-      // Валидация entityType
       if (!Object.values(ENTITY_TYPE).includes(entityType)) {
         const error = new Error(LIKES_MESSAGES.INVALID_ENTITY_TYPE);
         error.status = 400;
         throw error;
       }
 
-      // Проверяем существование сущности
       let entity;
       if (entityType === ENTITY_TYPE.POST) {
         entity = await PostsModel.getPostById(entityId);
@@ -196,7 +166,6 @@ export default class LikesService {
           throw error;
         }
 
-        // Проверяем доступ к посту
         if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
           if ((!currentUser || entity.authorId !== currentUser.userId) && entity.status !== POST_STATUS.ACTIVE) {
             const error = new Error(LIKES_MESSAGES.POST_NOT_FOUND);
@@ -212,7 +181,6 @@ export default class LikesService {
           throw error;
         }
 
-        // Проверяем доступ к комментарию
         if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
           if (entity.status !== COMMENT_STATUS.ACTIVE) {
             const error = new Error(LIKES_MESSAGES.COMMENT_NOT_FOUND);
@@ -222,12 +190,10 @@ export default class LikesService {
         }
       }
 
-      // Валидация и подготовка параметров
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
 
       const result = await LikesModel.getEntityLikes(entityId, entityType, validatedParams);
       
-      // Добавляем информацию о лайке текущего пользователя
       if (currentUser) {
         const userLike = await LikesModel.getUserLikeForEntity(currentUser.userId, entityId, entityType);
         result.currentUserLike = userLike;
@@ -248,7 +214,6 @@ export default class LikesService {
     }
   }
 
-  // Получить конкретный лайк
   static async getLikeById(likeId, currentUser) {
     try {
       console.log('👍 Getting like by ID:', { 
@@ -283,7 +248,6 @@ export default class LikesService {
     }
   }
 
-  // Удалить лайк
   static async deleteLike(likeId, currentUser) {
     try {
       console.log('👍 Deleting like:', { 
@@ -305,7 +269,6 @@ export default class LikesService {
         throw error;
       }
 
-      // Проверяем права доступа
       const isAdmin = currentUser.role === USER_ROLES.ADMIN;
       const isAuthor = like.authorId === currentUser.userId;
 
@@ -317,14 +280,12 @@ export default class LikesService {
 
       const deletedLike = await LikesModel.deleteLike(likeId);
 
-      // Обновляем счетчики
       if (like.entityType === ENTITY_TYPE.POST) {
         await LikesModel.updatePostLikesCount(like.entityId);
       } else if (like.entityType === ENTITY_TYPE.COMMENT) {
         await LikesModel.updateCommentLikesCount(like.entityId);
       }
 
-      // Получаем автора контента для обновления рейтинга
       let contentAuthorId;
       if (like.entityType === ENTITY_TYPE.POST) {
         const post = await PostsModel.getPostById(like.entityId);
@@ -349,7 +310,6 @@ export default class LikesService {
     }
   }
 
-  // Получить лайки пользователя
   static async getUserLikes(userId, queryParams, currentUser) {
     try {
       console.log('👍 Getting user likes:', { 
@@ -364,14 +324,12 @@ export default class LikesService {
         throw error;
       }
 
-      // Проверяем права доступа
       if ((!currentUser || currentUser.userId !== userId) && (!currentUser || currentUser.role !== USER_ROLES.ADMIN)) {
         const error = new Error(LIKES_MESSAGES.ACCESS_DENIED);
         error.status = 403;
         throw error;
       }
 
-      // Валидация и подготовка параметров
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
 
       const result = await LikesModel.getUserLikes(userId, validatedParams);
@@ -389,12 +347,10 @@ export default class LikesService {
     }
   }
 
-  // Получить статистику лайков (только админ)
   static async getLikesStats(currentUser) {
     try {
       console.log('👍 Getting likes statistics:', { by: currentUser.username });
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN) {
         const error = new Error(LIKES_MESSAGES.ADMIN_ONLY);
         error.status = 403;
@@ -412,7 +368,6 @@ export default class LikesService {
     }
   }
 
-  // Валидация и подготовка параметров запроса
   static validateAndPrepareQueryParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -423,23 +378,19 @@ export default class LikesService {
       sortOrder = PAGINATION_DEFAULTS.SORT_ORDER
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(LIKE_VALIDATION.PAGINATION.MAX_LIMIT, Math.max(1, parseInt(limit) || PAGINATION_DEFAULTS.LIMIT));
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_LIKE_FIELDS.includes(sortBy) ? sortBy : PAGINATION_DEFAULTS.SORT_BY;
     const validatedSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) 
       ? sortOrder.toUpperCase() 
       : PAGINATION_DEFAULTS.SORT_ORDER;
 
-    // Валидация типа лайка
     let validatedType = null;
     if (type && Object.values(LIKE_TYPE).includes(type)) {
       validatedType = type;
     }
 
-    // Валидация типа сущности
     let validatedEntityType = null;
     if (entityType && Object.values(ENTITY_TYPE).includes(entityType)) {
       validatedEntityType = entityType;
@@ -455,20 +406,17 @@ export default class LikesService {
     };
   }
 
-  // Получить лайки текущего пользователя в формате словаря
   static async getMyLikesMap(currentUser) {
     try {
       console.log('👍 Getting my likes map:', { by: currentUser.username });
 
-      // Получаем все лайки пользователя без пагинации
       const result = await LikesModel.getUserLikes(currentUser.userId, {
         page: 1,
-        limit: 10000, // Большое число чтобы получить все лайки
+        limit: 10000, 
         sortBy: 'createdAt',
         sortOrder: 'DESC'
       });
 
-      // Преобразуем в формат { posts: { postId: 'like' }, comments: { commentId: 'dislike' } }
       const likesMap = {
         posts: {},
         comments: {}

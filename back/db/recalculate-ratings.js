@@ -6,11 +6,9 @@ async function recalculateAllRatings() {
     
     await db.connect();
     
-    // Получаем всех пользователей
     const users = await db.query('SELECT id, username FROM users');
     console.log(`👥 Found ${users.length} users`);
 
-    // Пересчитываем рейтинг для каждого пользователя
     const updateQuery = `
       UPDATE users 
       SET rating = GREATEST(0, ROUND(
@@ -33,7 +31,6 @@ async function recalculateAllRatings() {
     for (const user of users) {
       await db.query(updateQuery, [user.id, user.id, user.id, user.id, user.id]);
       
-      // Получаем новый рейтинг
       const [updatedUser] = await db.query('SELECT rating FROM users WHERE id = ?', [user.id]);
       console.log(`✅ ${user.username}: rating = ${updatedUser.rating}`);
     }

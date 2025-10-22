@@ -21,10 +21,9 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       
-      // Запрашиваем статистику со всех модулей
       const [usersData, postsData, categoriesData, commentsData] = await Promise.all([
         usersAPI.getUsersStats(),
-        postsAPI.getPosts({ limit: 1 }), // Получаем один пост для pagination info
+        postsAPI.getPosts({ limit: 1 }),
         categoriesAPI.getCategories(),
         commentsAPI.getComments({ limit: 1 })
       ]);

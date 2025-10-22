@@ -1,14 +1,10 @@
-/**
- * Контроллер Favorites - обработчики HTTP запросов
- */
+
 
 import { FavoritesService } from "./Favorites.service.js";
 import { FAVORITES_MESSAGES } from "./Favorites.constants.js";
 
 export class FavoritesController {
-  /**
-   * POST /api/posts/:id/favorite - Добавить/убрать пост из избранного
-   */
+
   static async togglePostFavorite(req, res) {
     try {
       const { id: postId } = req.params;
@@ -35,15 +31,11 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * GET /api/users/:id/favorites - Получить избранные посты пользователя
-   */
   static async getUserFavorites(req, res) {
     try {
       const { id: userId } = req.params;
       const { userId: requestUserId, role: userRole } = req.user;
 
-      // Параметры запроса
       const options = {
         page: req.query.page,
         limit: req.query.limit,
@@ -74,9 +66,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * GET /api/users/me/favorites - Получить мои избранные посты
-   */
   static async getMyFavorites(req, res) {
     try {
       const { userId, role } = req.user;
@@ -116,9 +105,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * GET /api/posts/:id/favorites - Получить пользователей, добавивших пост в избранное
-   */
   static async getPostFavorites(req, res) {
     try {
       const { id: postId } = req.params;
@@ -144,9 +130,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * DELETE /api/users/:id/favorites - Очистить все избранное пользователя
-   */
   static async clearUserFavorites(req, res) {
     try {
       const { id: userId } = req.params;
@@ -172,9 +155,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * DELETE /api/users/me/favorites - Очистить мое избранное
-   */
   static async clearMyFavorites(req, res) {
     try {
       const { userId, role } = req.user;
@@ -199,9 +179,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * GET /api/posts/:id/favorite-status - Проверить статус избранного для поста
-   */
   static async checkFavoriteStatus(req, res) {
     try {
       const { id: postId } = req.params;
@@ -225,9 +202,6 @@ export class FavoritesController {
     }
   }
 
-  /**
-   * GET /api/favorites/stats - Получить статистику избранного (только админы)
-   */
   static async getFavoritesStats(req, res) {
     try {
       const { role } = req.user;

@@ -12,11 +12,10 @@ class PasswordUtils {
 	}
 
 	static hashPassword = async (password) => {
-		return await bcrypt.hash(password, 12); // увеличили до 12 раундов для лучшей безопасности
+		return await bcrypt.hash(password, 12); 
 	}
 
 	static validatePassword = (password) => {
-		// Минимум 6 символов, хотя бы одна буква и одна цифра
 		const minLength = 6;
 		const hasLetter = /[a-zA-Z]/.test(password);
 		const hasNumber = /\d/.test(password);

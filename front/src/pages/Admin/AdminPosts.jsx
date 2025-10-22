@@ -27,7 +27,6 @@ const AdminPosts = () => {
     try {
       setLoading(true);
       const response = await postsAPI.getPosts(filters);
-      // Бэкенд возвращает { success: true, data: { posts, pagination } }
       setPosts(response.data?.posts || []);
       setPagination(response.data?.pagination || {});
     } catch (err) {

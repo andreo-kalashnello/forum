@@ -6,7 +6,6 @@ import { AUTH_MESSAGES } from "./Auth.constants.js";
 
 const router = Router();
 
-// Регистрация
 router.post("/auth/register", async (req, res) => {
   try {
     console.log("📝 Registration attempt:", {
@@ -34,7 +33,6 @@ router.post("/auth/register", async (req, res) => {
   }
 });
 
-// Вход
 router.post("/auth/login", async (req, res) => {
   try {
     console.log("🔐 Login attempt:", {
@@ -52,7 +50,7 @@ router.post("/auth/login", async (req, res) => {
     return res.json({
       message: AUTH_MESSAGES.USER_LOGGED_IN,
       user,
-      accessToken: access, // Добавляем токен в ответ для API тестов
+      accessToken: access, 
     });
   } catch (error) {
     console.error("❌ Login failed:", error.message);
@@ -63,7 +61,6 @@ router.post("/auth/login", async (req, res) => {
   }
 });
 
-// Обновление токена
 router.post("/auth/refresh", requireRefreshToken, async (req, res) => {
   try {
     const { access, refresh, user } = await AuthService.refresh(
@@ -83,7 +80,6 @@ router.post("/auth/refresh", requireRefreshToken, async (req, res) => {
   }
 });
 
-// Выход
 router.post("/auth/logout", requireAuth, async (req, res) => {
   try {
     console.log("🚪 Logout attempt:", {
@@ -110,7 +106,6 @@ router.post("/auth/logout", requireAuth, async (req, res) => {
   }
 });
 
-// Запрос сброса пароля
 router.post("/auth/password-reset", async (req, res) => {
   try {
     const { email } = req.body;
@@ -118,7 +113,7 @@ router.post("/auth/password-reset", async (req, res) => {
 
     return res.json({
       message: AUTH_MESSAGES.PASSWORD_RESET_SENT,
-      ...(process.env.NODE_ENV !== "production" && result), // Токен только в dev режиме
+      ...(process.env.NODE_ENV !== "production" && result), 
     });
   } catch (error) {
     return res.status(error.status || 400).json({
@@ -127,7 +122,6 @@ router.post("/auth/password-reset", async (req, res) => {
   }
 });
 
-// Сброс пароля по токену
 router.post("/auth/password-reset/:token", async (req, res) => {
   try {
     const { token } = req.params;
@@ -145,10 +139,8 @@ router.post("/auth/password-reset/:token", async (req, res) => {
   }
 });
 
-// Получение информации о текущем пользователе
 router.get("/auth/me", requireAuth, async (req, res) => {
   try {
-    // req.user содержит данные из JWT токена
     return res.json({
       user: {
         id: req.user.userId,
@@ -163,7 +155,6 @@ router.get("/auth/me", requireAuth, async (req, res) => {
   }
 });
 
-// Очистка просроченных сессий (admin only)
 router.post("/auth/cleanup-sessions", requireAuth, async (req, res) => {
   try {
     if (req.user.role !== "admin") {

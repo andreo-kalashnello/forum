@@ -21,7 +21,6 @@ const CommentForm = ({ postId, parentId = null, editingComment, onCancelEdit, on
     e.preventDefault();
     setError('');
 
-    // Validation
     if (content.trim().length < 10) {
       setError('Comment must be at least 10 characters long');
       return;
@@ -34,7 +33,6 @@ const CommentForm = ({ postId, parentId = null, editingComment, onCancelEdit, on
 
     try {
       if (editingComment) {
-        // Update existing comment
         await dispatch(
           updateComment({
             commentId: editingComment.id,
@@ -43,7 +41,6 @@ const CommentForm = ({ postId, parentId = null, editingComment, onCancelEdit, on
         ).unwrap();
         onCancelEdit();
       } else {
-        // Create new comment
         await dispatch(
           createComment({
             postId,

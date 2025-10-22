@@ -1,6 +1,3 @@
-/**
- * Сервис Favorites - бизнес-логика модуля избранного
- */
 
 import { FavoritesModel } from "./Favorites.model.js";
 import PostsModel from "../Posts/Posts.model.js";
@@ -16,13 +13,10 @@ import {
 } from "./Favorites.constants.js";
 
 export class FavoritesService {
-  /**
-   * Добавить/убрать пост из избранного (toggle)
-   */
+
   static async toggleFavorite(userId, postId) {
     console.log('⭐ Toggling favorite:', { userId, postId });
     
-    // Валидация ID
     if (!userId || !ValidationUtils.isValidUUID(userId)) {
       const error = new Error(FAVORITES_MESSAGES.INVALID_USER_ID);
       error.status = 400;
@@ -35,7 +29,6 @@ export class FavoritesService {
       throw error;
     }
 
-    // Проверяем существование поста
     const post = await PostsModel.getPostById(postId);
     if (!post) {
       const error = new Error(FAVORITES_MESSAGES.POST_NOT_FOUND);
@@ -43,26 +36,16 @@ export class FavoritesService {
       throw error;
     }
 
-    // Проверяем, что пост активен (можно добавлять в избранное только активные посты)
     if (post.status !== "active") {
       const error = new Error(FAVORITES_MESSAGES.CANNOT_FAVORITE_INACTIVE_POST);
       error.status = 400;
       throw error;
     }
 
-    // Убрали проверку "нельзя добавить свой пост" - позволяем для тестирования
-    // if (post.authorId === userId) {
-    //   const error = new Error(FAVORITES_MESSAGES.CANNOT_FAVORITE_OWN_POST);
-    //   error.status = 400;
-    //   throw error;
-    // }
-
     try {
-      // Проверяем, есть ли уже в избранном
       const isFavorite = await FavoritesModel.isFavorite(userId, postId);
 
       if (isFavorite) {
-        // Удаляем из избранного
         await FavoritesModel.removeFavorite(userId, postId);
         console.log('✅ Favorite removed:', { userId, postId });
         return {
@@ -71,7 +54,6 @@ export class FavoritesService {
           isFavorite: false,
         };
       } else {
-        // Добавляем в избранное
         const favoriteId = await FavoritesModel.addFavorite(userId, postId);
         console.log('✅ Favorite added:', { userId, postId, favoriteId });
         return {
@@ -91,27 +73,21 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Получить избранные посты пользователя
-   */
   static async getUserFavorites(userId, requestUserId, userRole, options = {}) {
     console.log('⭐ Getting user favorites:', { userId, requestUserId, userRole, options });
     
-    // Валидация ID
     if (!userId || !ValidationUtils.isValidUUID(userId)) {
       const error = new Error(FAVORITES_MESSAGES.INVALID_USER_ID);
       error.status = 400;
       throw error;
     }
 
-    // Проверка прав доступа (пользователь может видеть только свое избранное, админ - любое)
     if (userId !== requestUserId && userRole !== AUTH_ROLES.ADMIN) {
       const error = new Error(FAVORITES_MESSAGES.ACCESS_DENIED);
       error.status = 403;
       throw error;
     }
 
-    // Проверяем существование пользователя
     const user = await UsersModel.getUserById(userId);
     if (!user) {
       const error = new Error(FAVORITES_MESSAGES.USER_NOT_FOUND);
@@ -120,22 +96,18 @@ export class FavoritesService {
     }
 
     try {
-      // Валидация и нормализация параметров
       const normalizedOptions = this._normalizeOptions(options);
 
-      // Получаем избранные посты
       const favorites = await FavoritesModel.getUserFavorites(
         userId,
         normalizedOptions
       );
 
-      // Получаем общее количество для пагинации
       const totalCount = await FavoritesModel.getUserFavoritesCount(userId, {
         postStatus: normalizedOptions.postStatus,
         dateRange: normalizedOptions.dateRange,
       });
 
-      // Подготавливаем пагинацию
       const pagination = {
         page: normalizedOptions.page,
         limit: normalizedOptions.limit,
@@ -168,18 +140,13 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Получить пользователей, добавивших пост в избранное
-   */
   static async getPostFavorites(postId, options = {}) {
-    // Валидация ID поста
     if (!postId || !ValidationUtils.isValidUUID(postId)) {
       const error = new Error(FAVORITES_MESSAGES.INVALID_POST_ID);
       error.status = 400;
       throw error;
     }
 
-    // Проверяем существование поста
     const post = await PostsModel.getPostById(postId);
     if (!post) {
       const error = new Error(FAVORITES_MESSAGES.POST_NOT_FOUND);
@@ -190,16 +157,13 @@ export class FavoritesService {
     try {
       const normalizedOptions = this._normalizeOptions(options);
 
-      // Получаем список пользователей
       const favorites = await FavoritesModel.getPostFavorites(
         postId,
         normalizedOptions
       );
 
-      // Получаем общее количество
       const totalCount = await FavoritesModel.getPostFavoritesCount(postId);
 
-      // Пагинация
       const pagination = {
         page: normalizedOptions.page,
         limit: normalizedOptions.limit,
@@ -224,18 +188,13 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Очистить все избранное пользователя
-   */
   static async clearUserFavorites(userId, requestUserId, userRole) {
-    // Валидация ID
     if (!userId || !ValidationUtils.isValidUUID(userId)) {
       const error = new Error(FAVORITES_MESSAGES.INVALID_USER_ID);
       error.status = 400;
       throw error;
     }
 
-    // Проверка прав доступа
     if (userId !== requestUserId && userRole !== AUTH_ROLES.ADMIN) {
       const error = new Error(FAVORITES_MESSAGES.ACCESS_DENIED);
       error.status = 403;
@@ -257,11 +216,7 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Получить статистику избранного (только для админов)
-   */
   static async getFavoritesStats(userRole) {
-    // Проверка прав админа
     if (userRole !== AUTH_ROLES.ADMIN) {
       const error = new Error(FAVORITES_MESSAGES.ACCESS_DENIED);
       error.status = 403;
@@ -295,11 +250,7 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Проверить, находится ли пост в избранном пользователя
-   */
   static async checkFavoriteStatus(userId, postId) {
-    // Валидация ID
     if (
       !userId ||
       !ValidationUtils.isValidUUID(userId) ||
@@ -317,9 +268,6 @@ export class FavoritesService {
     }
   }
 
-  /**
-   * Приватный метод: нормализация опций запроса
-   */
   static _normalizeOptions(options) {
     const {
       page = FAVORITES_PAGINATION.DEFAULT_PAGE,

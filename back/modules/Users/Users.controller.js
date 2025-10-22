@@ -6,7 +6,6 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 
-// Конфигурация multer для аватаров
 const avatarStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = 'public/uploads/avatars';
@@ -24,7 +23,7 @@ const avatarStorage = multer.diskStorage({
 
 const uploadAvatar = multer({
   storage: avatarStorage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  limits: { fileSize: 5 * 1024 * 1024 }, 
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -40,9 +39,6 @@ const uploadAvatar = multer({
 
 const router = Router();
 
-// ВАЖНО: Специфичные роуты ДОЛЖНЫ идти ПЕРЕД общими роутами с параметрами!
-
-// GET /api/users/me - Получить свой профиль
 router.get('/users/me', requireAuth, async (req, res) => {
   try {
     console.log('👤 Get my profile request:', { by: req.user.username });
@@ -63,7 +59,6 @@ router.get('/users/me', requireAuth, async (req, res) => {
   }
 });
 
-// GET /api/users/stats - Получить статистику пользователей (только admin)
 router.get('/users/stats', requireAuth, requireAdmin, async (req, res) => {
   try {
     console.log('📊 Get users stats request:', { by: req.user.username });
@@ -84,7 +79,6 @@ router.get('/users/stats', requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
-// GET /api/users/debug - Отладочный роут
 router.get('/users/debug', async (req, res) => {
   return res.json({
     success: true,
@@ -93,7 +87,6 @@ router.get('/users/debug', async (req, res) => {
   });
 });
 
-// GET /api/users/test - Тестовый роут для отладки
 router.get('/users/test', requireAuth, async (req, res) => {
   try {
     console.log('🧪 Test route - req.user:', JSON.stringify(req.user, null, 2));
@@ -112,7 +105,6 @@ router.get('/users/test', requireAuth, async (req, res) => {
   }
 });
 
-// GET /api/users - Получить список всех пользователей (только admin)
 router.get('/users', requireAuth, async (req, res) => {
   try {
     // Проверка роли админа прямо в контроллере
@@ -147,7 +139,6 @@ router.get('/users', requireAuth, async (req, res) => {
   }
 });
 
-// GET /api/users/:id - Получить профиль пользователя (публичный доступ)
 router.get('/users/:id', async (req, res) => {
   try {
     console.log('👤 Get user profile request:', { 
@@ -155,7 +146,6 @@ router.get('/users/:id', async (req, res) => {
       by: req.user?.username || 'guest'
     });
 
-    // Для публичного доступа передаём null вместо req.user если не авторизован
     const user = await UsersService.getUserProfile(req.params.id, req.user || null);
 
     return res.json({
@@ -172,7 +162,6 @@ router.get('/users/:id', async (req, res) => {
   }
 });
 
-// GET /api/users/:id/posts - Получить посты пользователя (публичный доступ)
 router.get('/users/:id/posts', async (req, res) => {
   try {
     console.log('📝 Get user posts request:', { 
@@ -196,7 +185,6 @@ router.get('/users/:id/posts', async (req, res) => {
   }
 });
 
-// GET /api/users/:id/comments - Получить комментарии пользователя
 router.get('/users/:id/comments', requireAuth, async (req, res) => {
   try {
     console.log('💬 Get user comments request:', { 
@@ -220,7 +208,6 @@ router.get('/users/:id/comments', requireAuth, async (req, res) => {
   }
 });
 
-// PATCH /api/users/:id - Обновить профиль пользователя
 router.patch('/users/:id', requireAuth, async (req, res) => {
   try {
     console.log('✏️ Update user profile request:', { 
@@ -249,7 +236,35 @@ router.patch('/users/:id', requireAuth, async (req, res) => {
   }
 });
 
-// PATCH /api/users/:id/avatar - Обновить аватар пользователя
+router.patch('/users/:id/password', requireAuth, async (req, res) => {
+  try {
+    console.log('🔐 Change password request:', { 
+      userId: req.params.id, 
+      by: req.user.username 
+    });
+
+    const { currentPassword, newPassword } = req.body;
+
+    const result = await UsersService.changePassword(
+      req.params.id,
+      currentPassword,
+      newPassword,
+      req.user
+    );
+
+    return res.json({
+      success: true,
+      message: result.message
+    });
+  } catch (error) {
+    console.error('❌ Change password failed:', error.message);
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
 router.patch('/users/:id/avatar', requireAuth, async (req, res) => {
   try {
     console.log('🖼️ Update user avatar request:', { 
@@ -257,7 +272,6 @@ router.patch('/users/:id/avatar', requireAuth, async (req, res) => {
       by: req.user.username 
     });
 
-    // TODO: Добавить multer middleware для загрузки файлов
     const updatedUser = await UsersService.updateUserAvatar(
       req.params.id, 
       req.file, 
@@ -278,7 +292,6 @@ router.patch('/users/:id/avatar', requireAuth, async (req, res) => {
   }
 });
 
-// PATCH /api/users/:id/block - Заблокировать/разблокировать пользователя (только admin)
 router.patch('/users/:id/block', requireAuth, async (req, res) => {
   try {
     console.log('🚫 Toggle user block request:', { 
@@ -318,7 +331,6 @@ router.patch('/users/:id/block', requireAuth, async (req, res) => {
   }
 });
 
-// PATCH /api/users/:id/role - Изменить роль пользователя (только admin)
 router.patch('/users/:id/role', requireAuth, async (req, res) => {
   try {
     console.log('👑 Update user role request:', { 
@@ -356,7 +368,6 @@ router.patch('/users/:id/role', requireAuth, async (req, res) => {
   }
 });
 
-// DELETE /api/users/:id - Удалить пользователя (только admin)
 router.delete('/users/:id', requireAuth, async (req, res) => {
   try {
     console.log('🗑️ Delete user request:', { 
@@ -383,7 +394,6 @@ router.delete('/users/:id', requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/users/:id/avatar - Загрузить аватар пользователя
 router.post('/users/:id/avatar', requireAuth, uploadAvatar.single('avatar'), async (req, res) => {
   try {
     console.log('📸 Upload avatar request:', { 
@@ -399,9 +409,7 @@ router.post('/users/:id/avatar', requireAuth, uploadAvatar.single('avatar'), asy
       });
     }
 
-    // Проверяем права доступа (только сам пользователь или админ)
     if (req.user.id !== req.params.id && req.user.role !== 'admin') {
-      // Удаляем загруженный файл если нет прав
       fs.unlinkSync(req.file.path);
       return res.status(403).json({
         success: false,
@@ -421,7 +429,6 @@ router.post('/users/:id/avatar', requireAuth, uploadAvatar.single('avatar'), asy
       }
     });
   } catch (error) {
-    // Удаляем файл если произошла ошибка
     if (req.file) {
       fs.unlinkSync(req.file.path);
     }

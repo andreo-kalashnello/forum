@@ -20,7 +20,6 @@ export const ToastProvider = ({ children }) => {
     
     setToasts((prev) => [...prev, newToast]);
     
-    // Auto remove after 5 seconds
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
     }, 5000);

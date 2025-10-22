@@ -2,7 +2,6 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import likesAPI from '../../api/likes.api.js';
 import { logout } from './authSlice.js';
 
-// Async thunks for Posts
 export const likePost = createAsyncThunk(
   'likes/likePost',
   async ({ postId, type }, { rejectWithValue }) => {
@@ -27,7 +26,6 @@ export const getPostLikes = createAsyncThunk(
   }
 );
 
-// Async thunks for Comments
 export const likeComment = createAsyncThunk(
   'likes/likeComment',
   async ({ commentId, type }, { rejectWithValue }) => {
@@ -52,7 +50,6 @@ export const getCommentLikes = createAsyncThunk(
   }
 );
 
-// Get user's likes
 export const getUserLikes = createAsyncThunk(
   'likes/getUserLikes',
   async (_, { rejectWithValue }) => {
@@ -65,7 +62,6 @@ export const getUserLikes = createAsyncThunk(
   }
 );
 
-// Fetch current user's likes map
 export const fetchUserLikes = createAsyncThunk(
   'likes/fetchUserLikes',
   async (_, { rejectWithValue }) => {
@@ -78,7 +74,6 @@ export const fetchUserLikes = createAsyncThunk(
   }
 );
 
-// Initial state
 const initialState = {
   userLikes: {
     posts: {},
@@ -88,7 +83,6 @@ const initialState = {
   error: null,
 };
 
-// Slice
 const likesSlice = createSlice({
   name: 'likes',
   initialState,
@@ -123,15 +117,11 @@ const likesSlice = createSlice({
         state.loading = false;
         const { postId, data } = action.payload;
         
-        // data содержит весь ответ сервера: { success, message, data: { action, like, ... } }
         const responseData = data?.data;
         
-        // Определяем состояние лайка из ответа сервера
         if (responseData?.action === 'removed') {
-          // Лайк был убран
           delete state.userLikes.posts[postId];
         } else if (responseData?.like?.type) {
-          // Лайк был создан или обновлён
           state.userLikes.posts[postId] = responseData.like.type;
         }
       })
@@ -142,7 +132,6 @@ const likesSlice = createSlice({
 
     builder
       .addCase(getPostLikes.fulfilled, (state, action) => {
-        // Store likes info if needed
       });
 
     builder
@@ -154,15 +143,11 @@ const likesSlice = createSlice({
         state.loading = false;
         const { commentId, data } = action.payload;
         
-        // data содержит весь ответ сервера: { success, message, data: { action, like, ... } }
         const responseData = data?.data;
         
-        // Определяем состояние лайка из ответа сервера
         if (responseData?.action === 'removed') {
-          // Лайк был убран
           delete state.userLikes.comments[commentId];
         } else if (responseData?.like?.type) {
-          // Лайк был создан или обновлён
           state.userLikes.comments[commentId] = responseData.like.type;
         }
       })
@@ -173,7 +158,6 @@ const likesSlice = createSlice({
 
     builder
       .addCase(getCommentLikes.fulfilled, (state, action) => {
-        // Store likes info if needed
       });
 
     builder
@@ -208,7 +192,6 @@ const likesSlice = createSlice({
         
         console.log('📥 Fetched user likes:', data);
         
-        // Обновляем словарь лайков из бэкенда
         if (data.posts) {
           state.userLikes.posts = data.posts;
         }
@@ -222,7 +205,6 @@ const likesSlice = createSlice({
         console.error('❌ Failed to fetch user likes:', action.payload);
       });
     
-    // Clear likes on logout
     builder.addCase(logout.fulfilled, (state) => {
       state.userLikes = {
         posts: {},

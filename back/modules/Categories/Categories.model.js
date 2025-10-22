@@ -2,7 +2,6 @@ import db from "../../db/database.js";
 import { v4 as uuidv4 } from "uuid";
 
 class CategoriesModel {
-  // Получить все категории
   static async getAllCategories(options = {}) {
     try {
       console.log("🔍 Categories model: getAllCategories called");
@@ -43,7 +42,6 @@ class CategoriesModel {
     }
   }
 
-  // Получить категорию по ID
   static async getCategoryById(categoryId) {
     try {
       const query = `
@@ -73,7 +71,6 @@ class CategoriesModel {
     }
   }
 
-  // Получить категорию по названию
   static async getCategoryByTitle(title) {
     try {
       const query = `
@@ -103,7 +100,6 @@ class CategoriesModel {
     }
   }
 
-  // Создать новую категорию
   static async createCategory(categoryData) {
     const { title, description } = categoryData;
     const categoryId = uuidv4();
@@ -116,7 +112,6 @@ class CategoriesModel {
 
       await db.query(query, [categoryId, title, description]);
 
-      // Возвращаем созданную категорию
       return await this.getCategoryById(categoryId);
     } catch (error) {
       console.error("❌ Create category error:", error.message);
@@ -124,7 +119,6 @@ class CategoriesModel {
     }
   }
 
-  // Обновить категорию
   static async updateCategory(categoryId, updateData) {
     try {
       const { title, description } = updateData;
@@ -164,7 +158,6 @@ class CategoriesModel {
     }
   }
 
-  // Удалить категорию
   static async deleteCategory(categoryId) {
     try {
       const category = await this.getCategoryById(categoryId);
@@ -187,7 +180,6 @@ class CategoriesModel {
     }
   }
 
-  // Получить посты категории
   static async getCategoryPosts(categoryId, options = {}) {
     try {
       const query = `

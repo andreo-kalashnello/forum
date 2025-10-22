@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import postsAPI from '../../api/posts.api.js';
 
-// Async thunks
 export const fetchPosts = createAsyncThunk(
   'posts/fetchPosts',
   async (params = {}, { rejectWithValue }) => {
@@ -74,7 +73,6 @@ export const searchPosts = createAsyncThunk(
   }
 );
 
-// Initial state
 const initialState = {
   posts: [],
   currentPost: null,
@@ -94,7 +92,6 @@ const initialState = {
   },
 };
 
-// Slice
 const postsSlice = createSlice({
   name: 'posts',
   initialState,
@@ -113,7 +110,6 @@ const postsSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch posts
     builder
       .addCase(fetchPosts.pending, (state) => {
         state.loading = true;
@@ -121,11 +117,9 @@ const postsSlice = createSlice({
       })
       .addCase(fetchPosts.fulfilled, (state, action) => {
         state.loading = false;
-        // Handle different response formats
         if (Array.isArray(action.payload)) {
           state.posts = action.payload;
         } else if (action.payload.data?.posts) {
-          // Backend returns: { data: { posts: [...], pagination: {...} } }
           state.posts = action.payload.data.posts;
           state.pagination = action.payload.data.pagination;
         } else if (action.payload.posts) {
@@ -142,7 +136,6 @@ const postsSlice = createSlice({
         state.posts = [];
       });
 
-    // Fetch post by ID
     builder
       .addCase(fetchPostById.pending, (state) => {
         state.loading = true;
@@ -157,7 +150,6 @@ const postsSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Create post
     builder
       .addCase(createPost.pending, (state) => {
         state.loading = true;
@@ -173,7 +165,6 @@ const postsSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Update post
     builder
       .addCase(updatePost.pending, (state) => {
         state.loading = true;
@@ -195,7 +186,6 @@ const postsSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Delete post
     builder
       .addCase(deletePost.pending, (state) => {
         state.loading = true;
@@ -213,7 +203,6 @@ const postsSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Search posts
     builder
       .addCase(searchPosts.pending, (state) => {
         state.loading = true;

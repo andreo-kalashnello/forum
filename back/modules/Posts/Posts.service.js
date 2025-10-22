@@ -10,7 +10,6 @@ import {
 } from './Posts.constants.js';
 
 class PostsService {
-  // Получить все посты с фильтрацией
   static async getAllPosts(queryParams, currentUser) {
     try {
       console.log('📋 Getting posts list:', { 
@@ -18,12 +17,9 @@ class PostsService {
         query: queryParams 
       });
 
-      // Валидация и подготовка параметров
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
       
-      // Если пользователь не админ, показываем только активные посты + свои
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
-        // Обычный пользователь или анонимный видит только активные посты
         if (!validatedParams.authorId) {
           validatedParams.status = POST_STATUS.ACTIVE;
         }
@@ -43,7 +39,6 @@ class PostsService {
     }
   }
 
-  // Получить конкретный пост
   static async getPostById(postId, currentUser) {
     try {
       console.log('📄 Getting post by ID:', { postId, by: currentUser?.username || 'anonymous' });
@@ -62,11 +57,7 @@ class PostsService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
-        // Неавторизованный пользователь или обычный пользователь может видеть только:
-        // 1. Активные посты
-        // 2. Свои посты в любом статусе (если авторизован)
         if ((!currentUser || post.authorId !== currentUser.userId) && post.status !== POST_STATUS.ACTIVE) {
           const error = new Error(POSTS_MESSAGES.POST_NOT_FOUND);
           error.status = 404;
@@ -82,7 +73,6 @@ class PostsService {
     }
   }
 
-  // Создать новый пост
   static async createPost(postData, currentUser) {
     try {
       console.log('📝 Creating new post:', { 
@@ -90,24 +80,18 @@ class PostsService {
         title: postData.title 
       });
 
-      // Валидация данных поста
       const validatedData = await this.validatePostData(postData);
       
-      // Добавляем ID автора
       validatedData.authorId = currentUser.userId;
       
-      // Для обычных пользователей пост создается как активный
-      // Для админов можно указать статус
       if (currentUser.role !== USER_ROLES.ADMIN) {
         validatedData.status = POST_STATUS.ACTIVE;
       }
 
       const newPost = await PostsModel.createPost(validatedData);
       
-      // Добавляем категории если указаны
       if (postData.categoryIds && postData.categoryIds.length > 0) {
         await PostsModel.addCategoriesToPost(newPost.id, postData.categoryIds);
-        // Перезагружаем пост с категориями
         const postWithCategories = await PostsModel.getPostById(newPost.id);
         
         console.log('✅ Post created with categories:', { 
@@ -127,7 +111,6 @@ class PostsService {
     }
   }
 
-  // Обновить пост
   static async updatePost(postId, updateData, currentUser) {
     try {
       console.log('✏️ Updating post:', { 
@@ -150,22 +133,18 @@ class PostsService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN && post.authorId !== currentUser.userId) {
         const error = new Error(POSTS_MESSAGES.CANNOT_EDIT_POST);
         error.status = 403;
         throw error;
       }
 
-      // Валидация обновляемых данных
       const validatedData = await this.validateUpdateData(updateData);
 
       const updatedPost = await PostsModel.updatePost(postId, validatedData);
       
-      // Обновляем категории если указаны
       if (updateData.categoryIds !== undefined) {
         await PostsModel.addCategoriesToPost(postId, updateData.categoryIds || []);
-        // Перезагружаем пост с категориями
         const postWithCategories = await PostsModel.getPostById(postId);
         
         console.log('✅ Post updated with categories:', { 
@@ -185,7 +164,6 @@ class PostsService {
     }
   }
 
-  // Обновить статус поста (только админ)
   static async updatePostStatus(postId, status, currentUser) {
     try {
       console.log('🔄 Updating post status:', { 
@@ -235,7 +213,6 @@ class PostsService {
     }
   }
 
-  // Удалить пост
   static async deletePost(postId, currentUser) {
     try {
       console.log('🗑️ Deleting post:', { postId, by: currentUser.username });
@@ -254,7 +231,6 @@ class PostsService {
         throw error;
       }
 
-      // Проверяем права доступа
       if (currentUser.role !== USER_ROLES.ADMIN && post.authorId !== currentUser.userId) {
         const error = new Error(POSTS_MESSAGES.CANNOT_DELETE_POST);
         error.status = 403;
@@ -271,7 +247,6 @@ class PostsService {
     }
   }
 
-  // Получить посты пользователя
   static async getUserPosts(userId, queryParams, currentUser) {
     try {
       console.log('👤 Getting user posts:', { userId, by: currentUser?.username || 'anonymous' });
@@ -285,7 +260,6 @@ class PostsService {
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
       validatedParams.authorId = userId;
 
-      // Если пользователь смотрит не свои посты и не админ - только активные
       if ((!currentUser || currentUser.userId !== userId) && (!currentUser || currentUser.role !== USER_ROLES.ADMIN)) {
         validatedParams.status = POST_STATUS.ACTIVE;
       }
@@ -304,7 +278,6 @@ class PostsService {
     }
   }
 
-  // Поиск постов
   static async searchPosts(searchTerm, queryParams, currentUser) {
     try {
       console.log('🔍 Searching posts:', { 
@@ -321,7 +294,6 @@ class PostsService {
       const validatedParams = this.validateAndPrepareQueryParams(queryParams);
       validatedParams.search = ValidationUtils.sanitizeString(searchTerm.trim());
 
-      // Если пользователь не админ, показываем только активные посты
       if (!currentUser || currentUser.role !== USER_ROLES.ADMIN) {
         validatedParams.status = POST_STATUS.ACTIVE;
       }
@@ -340,7 +312,6 @@ class PostsService {
     }
   }
 
-  // Получить статистику постов (только админ)
   static async getPostsStats(currentUser) {
     try {
       console.log('📊 Getting posts statistics:', { by: currentUser.username });
@@ -361,11 +332,9 @@ class PostsService {
     }
   }
 
-  // Валидация данных поста
   static async validatePostData(postData) {
     const validatedData = {};
 
-    // Валидация заголовка
     if (!postData.title || typeof postData.title !== 'string') {
       const error = new Error(POSTS_MESSAGES.INVALID_TITLE);
       error.status = 400;
@@ -382,7 +351,6 @@ class PostsService {
 
     validatedData.title = ValidationUtils.sanitizeString(title);
 
-    // Валидация контента
     if (!postData.content || typeof postData.content !== 'string') {
       const error = new Error(POSTS_MESSAGES.INVALID_CONTENT);
       error.status = 400;
@@ -399,7 +367,6 @@ class PostsService {
 
     validatedData.content = ValidationUtils.sanitizeString(content);
 
-    // Валидация изображений
     if (postData.images) {
       if (!Array.isArray(postData.images)) {
         const error = new Error('Images must be an array');
@@ -416,7 +383,6 @@ class PostsService {
       validatedData.images = postData.images.map(img => ValidationUtils.sanitizeString(img));
     }
 
-    // Валидация статуса
     if (postData.status && !Object.values(POST_STATUS).includes(postData.status)) {
       const error = new Error(POSTS_MESSAGES.INVALID_STATUS);
       error.status = 400;
@@ -430,7 +396,6 @@ class PostsService {
     return validatedData;
   }
 
-  // Валидация данных для обновления
   static async validateUpdateData(updateData) {
     const validatedData = {};
 
@@ -491,7 +456,6 @@ class PostsService {
     return validatedData;
   }
 
-  // Валидация и подготовка параметров запроса
   static validateAndPrepareQueryParams(queryParams) {
     const {
       page = PAGINATION_DEFAULTS.PAGE,
@@ -504,11 +468,9 @@ class PostsService {
       sortOrder = 'DESC'
     } = queryParams;
 
-    // Валидация пагинации
     const validatedPage = Math.max(1, parseInt(page) || 1);
     const validatedLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
 
-    // Валидация сортировки
     const validatedSortBy = SORTABLE_POST_FIELDS.includes(sortBy) ? sortBy : 'createdAt';
     const validatedSortOrder = ['ASC', 'DESC'].includes(sortOrder.toUpperCase()) 
       ? sortOrder.toUpperCase() 

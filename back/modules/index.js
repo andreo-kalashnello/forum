@@ -9,7 +9,6 @@ import FavoritesRouter from './Favorites/Favorites.module.js';
 
 const router = Router();
 
-// Подключаем все модули к главному роутеру
 router.use(AuthRouter);
 router.use(UsersRouter);
 router.use(PostsRouter);

@@ -2,7 +2,6 @@ import CategoriesService from './Categories.service.js';
 import { CATEGORIES_MESSAGES } from './Categories.constants.js';
 
 class CategoriesController {
-  // GET /api/categories - Получить все категории
   static async getAllCategories(req, res) {
     try {
       const result = await CategoriesService.getAllCategories(req.query);
@@ -23,7 +22,6 @@ class CategoriesController {
     }
   }
 
-  // GET /api/categories/:id - Получить категорию по ID
   static async getCategoryById(req, res) {
     try {
       const category = await CategoriesService.getCategoryById(req.params.id);
@@ -41,7 +39,6 @@ class CategoriesController {
     }
   }
 
-  // POST /api/categories - Создать новую категорию (только админ)
   static async createCategory(req, res) {
     try {
       const newCategory = await CategoriesService.createCategory(req.body, req.user);
@@ -59,7 +56,6 @@ class CategoriesController {
     }
   }
 
-  // PUT /api/categories/:id - Обновить категорию (только админ)
   static async updateCategory(req, res) {
     try {
       const updatedCategory = await CategoriesService.updateCategory(
@@ -81,7 +77,6 @@ class CategoriesController {
     }
   }
 
-  // DELETE /api/categories/:id - Удалить категорию (только админ)
   static async deleteCategory(req, res) {
     try {
       const deletedCategory = await CategoriesService.deleteCategory(req.params.id, req.user);
@@ -99,7 +94,6 @@ class CategoriesController {
     }
   }
 
-  // GET /api/categories/:id/posts - Получить посты категории
   static async getCategoryPosts(req, res) {
     try {
       const result = await CategoriesService.getCategoryPosts(
@@ -125,7 +119,6 @@ class CategoriesController {
     }
   }
 
-  // GET /api/categories/stats - Получить статистику категорий (только админ)
   static async getCategoriesStats(req, res) {
     try {
       const stats = await CategoriesService.getCategoriesStats(req.user);
@@ -143,7 +136,6 @@ class CategoriesController {
     }
   }
 
-  // GET /api/posts/:postId/categories - Получить категории поста
   static async getPostCategories(req, res) {
     try {
       const categories = await CategoriesService.getPostCategories(req.params.postId);

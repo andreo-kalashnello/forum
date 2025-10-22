@@ -20,7 +20,6 @@ const CategoryDetailPage = () => {
     };
   }, [id, dispatch]);
 
-  // Update page title when category loads
   useEffect(() => {
     if (currentCategory?.title) {
       document.title = `${currentCategory.title} - Categories - Forum`;
@@ -30,7 +29,6 @@ const CategoryDetailPage = () => {
     };
   }, [currentCategory]);
 
-  // Debug logging
   useEffect(() => {
     if (currentCategory) {
       console.log('📂 Category Detail Page - Category data:', {
